@@ -10,8 +10,15 @@ class KvClient {
   }
 
   static fromConfig(config) {
-    const url = config.get('KV_REST_API_URL', '') || config.get('UPSTASH_REDIS_REST_URL', '');
-    const token = config.get('KV_REST_API_TOKEN', '') || config.get('UPSTASH_REDIS_REST_TOKEN', '');
+    const env = config.values || {};
+    const find = (suffixes) => {
+      const names = Object.keys(env).filter((k) => suffixes.some((x) => k === x || k.endsWith('_' + x)) && env[k]);
+      names.sort((x, y) => x.length - y.length);
+      return names.length ? String(env[names[0]]).trim() : '';
+    };
+    let url = find(['KV_REST_API_URL', 'UPSTASH_REDIS_REST_URL', 'REDIS_REST_URL']);
+    const token = find(['KV_REST_API_TOKEN', 'UPSTASH_REDIS_REST_TOKEN', 'REDIS_REST_TOKEN']);
+    if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
     return url && token ? new KvClient(url, token) : null;
   }
 

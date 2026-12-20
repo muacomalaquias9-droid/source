@@ -33,7 +33,7 @@ class Bootstrap {
     const s = this.s;
     s.config = new Config(this.root);
     s.kv = require('./db/KvClient').fromConfig(s.config);
-    if (s.config.serverless && !s.kv) throw new Error('Base de dados remota em falta: ligue o Upstash Redis (Vercel KV) e defina KV_REST_API_URL e KV_REST_API_TOKEN');
+    if (s.config.serverless && !s.kv) throw new Error('Base de dados remota em falta: ligue o Upstash Redis (Vercel KV) e defina KV_REST_API_URL e KV_REST_API_TOKEN (ou UPSTASH_REDIS_REST_URL e UPSTASH_REDIS_REST_TOKEN) e volte a publicar. Variaveis encontradas: ' + Object.keys(s.config.values || {}).filter((k) => /KV|REDIS|UPSTASH/i.test(k)).join(', '));
     s.logger = new Logger(s.config.dataDir, s.config.get('LOG_NIVEL', 'info'), s.config.serverless);
     s.vault = new Vault(s.config.masterKey());
     s.bus = new EventBus();

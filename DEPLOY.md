@@ -45,3 +45,5 @@ O OLHO corre na Vercel como uma unica funcao (`api/index.js`) com as rotas redir
 4. Faca deploy. O cron diario chama `/api/cron/tick` com `Authorization: Bearer $CRON_SECRET`; em planos Pro pode aumentar a frequencia em `vercel.json`, ou usar um servico externo a chamar esse URL.
 
 Limites em ambiente serverless: sem tempo real (SSE desligado), limitador de pedidos por instancia, uploads ate 4 MB, copias de seguranca geridas pelo fornecedor do Redis, eventos de analitica gravados em lote (podem perder-se se a instancia for congelada).
+
+Deploy automatico: `npm run deploy` (ou `bash scripts/deploy-vercel.sh "mensagem"`). No Windows: `scripts\deploy-vercel.bat`. O script testa, faz commit e push, liga o projeto, cria as variaveis em falta, publica e verifica a pagina inicial.
