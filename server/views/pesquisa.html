@@ -1,0 +1,8 @@
+{{> head}}
+{{> header}}
+<div class="wrap">
+  <header class="pagehead"><h1>{{t "search.results"}}</h1>
+    <form class="search search--big" action="/pesquisa" method="get"><span class="search__ico">{{icon pesquisa}}</span><input type="search" name="q" value="{{q}}" placeholder="{{t "search.placeholder"}}" maxlength="80"></form></header>
+  {{#if searched}}{{#if items}}<div class="cards cards--3">{{#each items}}{{> card}}{{/each}}</div>{{else}}<div class="empty">{{icon pesquisa}}<p>{{t "search.none"}}</p></div>{{/if}}{{/if}}
+</div>
+{{> footer}}

@@ -1,0 +1,16 @@
+{
+  "name": "o-olho",
+  "version": "1.0.0",
+  "description": "O OLHO - Portal de noticias com inteligencia editorial propria",
+  "main": "server/index.js",
+  "private": true,
+  "license": "UNLICENSED",
+  "author": "Marcio Tchimbela",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test tests/*.test.js",
+    "backup": "node scripts/backup.js",
+    "admin:reset": "node scripts/reset-admin.js"
+  }
+}

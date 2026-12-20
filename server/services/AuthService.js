@@ -1,0 +1,113 @@
+'use strict';
+const { ValidationError, UnauthorizedError, ForbiddenError } = require('../core/Errors');
+const Text = require('../core/Text');
+
+class AuthService {
+  constructor(deps) {
+    Object.assign(this, deps);
+    this.colors = ['#0e7cff', '#12b5a6', '#f2a516', '#e5484d', '#7c5cff', '#2fa84f', '#d6409f'];
+  }
+
+  serialize(user, extended) {
+    const out = { id: user.id, publicId: user.publicId, name: user.name, username: user.username, role: user.role, headline: user.headline, bio: user.bio, avatarColor: user.avatarColor, language: user.language, theme: user.theme, url: '/perfil=?' + user.publicId };
+    if (extended) Object.assign(out, { email: user.email, prefs: user.prefs, mustChangePassword: user.mustChangePassword, createdAt: user.createdAt, lastLoginAt: user.lastLoginAt, permissions: this.authz.permissionsOf(user) });
+    return out;
+  }
+
+  validateNewUser(input, errors) {
+    const name = Text.clean(input.name, 80);
+    const username = Text.clean(input.username, 30).toLowerCase();
+    const email = Text.clean(input.email, 160).toLowerCase();
+    if (name.length < 2) errors.name = 'indique o nome';
+    if (!/^[a-z0-9._-]{3,30}$/.test(username)) errors.username = '3 a 30 caracteres: letras minusculas, numeros, ponto, hifen ou sublinhado';
+    if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) errors.email = 'e-mail invalido';
+    if (this.db.users.byUnique('email', email)) errors.email = 'e-mail ja registado';
+    if (this.db.users.byUnique('username', username)) errors.username = 'nome de utilizador ja existe';
+    const policy = this.hasher.policy(input.password);
+    if (policy.length) errors.password = policy.join('; ');
+    return { name, username, email };
+  }
+
+  async create(input, role, extra) {
+    const errors = {};
+    const base = this.validateNewUser(input, errors);
+    if (Object.keys(errors).length) throw new ValidationError(errors);
+    const passwordHash = await this.hasher.hash(input.password);
+    const color = this.colors[parseInt(this.vault.sha256(base.username).slice(0, 4), 16) % this.colors.length];
+    return this.db.users.insert({ ...base, passwordHash, role: role || 'leitor', publicId: this.ids.next('users', 'publicId', 6), avatarColor: color, passwordChangedAt: new Date().toISOString(), ...(extra || {}) });
+  }
+
+  async register(ctx, input) {
+    if (!this.settings.get('registo.aberto', true)) throw new ForbiddenError('O registo publico esta temporariamente fechado');
+    ctx.limit('registo', 6, 3600000);
+    const user = await this.create(input, 'leitor', { language: ctx.lang });
+    this.sessions.create(ctx, user);
+    this.audit.record({ ...ctx, user }, 'conta.registo', user.id);
+    return user;
+  }
+
+  async login(ctx, input) {
+    ctx.limit('login', 12, 600000);
+    const identifier = Text.clean(input.identifier, 160).toLowerCase();
+    const user = identifier.includes('@') ? this.db.users.byUnique('email', identifier) : this.db.users.byUnique('username', identifier);
+    if (!user) { await this.hasher.dummy(); this.audit.record(ctx, 'login.falha', identifier.slice(0, 40), {}, 'aviso'); throw new UnauthorizedError('Credenciais invalidas'); }
+    if (user.lockedUntil && new Date(user.lockedUntil) > new Date()) throw new ForbiddenError('Conta temporariamente bloqueada por tentativas falhadas. Tente mais tarde.');
+    const ok = await this.hasher.verify(input.password, user.passwordHash);
+    if (!ok) {
+      const failed = user.failedLogins + 1;
+      this.db.users.update(user.id, { failedLogins: failed, lockedUntil: failed >= 5 ? new Date(Date.now() + 15 * 60000).toISOString() : '' });
+      this.audit.record({ ...ctx, user }, 'login.falha', user.id, { tentativas: failed }, failed >= 5 ? 'critico' : 'aviso');
+      throw new UnauthorizedError('Credenciais invalidas');
+    }
+    if (user.status !== 'ativo') throw new ForbiddenError('Conta suspensa');
+    this.db.users.update(user.id, { failedLogins: 0, lockedUntil: '', lastLoginAt: new Date().toISOString() });
+    this.sessions.destroy(ctx);
+    this.sessions.create(ctx, user);
+    this.audit.record({ ...ctx, user }, 'login.sucesso', user.id);
+    return this.db.users.get(user.id);
+  }
+
+  logout(ctx) {
+    if (ctx.user) this.audit.record(ctx, 'logout', ctx.user.id);
+    this.sessions.destroy(ctx);
+  }
+
+  async changePassword(ctx, current, next) {
+    ctx.limit('senha', 8, 600000);
+    const user = this.db.users.get(ctx.user.id);
+    if (!(await this.hasher.verify(current, user.passwordHash))) throw new ValidationError({ current: 'palavra-passe atual incorreta' });
+    const policy = this.hasher.policy(next);
+    if (policy.length) throw new ValidationError({ next: policy.join('; ') });
+    this.db.users.update(user.id, { passwordHash: await this.hasher.hash(next), passwordChangedAt: new Date().toISOString(), mustChangePassword: false });
+    this.sessions.destroyAllFor(user.id, ctx.session.id);
+    this.audit.record(ctx, 'conta.senha', user.id, {}, 'aviso');
+  }
+
+  updateProfile(ctx, input) {
+    const patch = {};
+    if (input.name !== undefined) patch.name = Text.clean(input.name, 80);
+    if (input.headline !== undefined) patch.headline = Text.clean(input.headline, 80);
+    if (input.bio !== undefined) patch.bio = Text.multiline(input.bio, 400);
+    if (input.language !== undefined && this.translations.codes().includes(input.language)) patch.language = input.language;
+    if (input.theme !== undefined && ['escuro', 'claro', 'auto'].includes(input.theme)) patch.theme = input.theme;
+    if (input.avatarColor !== undefined && /^#[0-9a-f]{6}$/i.test(input.avatarColor)) patch.avatarColor = input.avatarColor;
+    if (input.prefs && typeof input.prefs === 'object') {
+      const cur = ctx.user.prefs || {};
+      patch.prefs = { notificacoes: input.prefs.notificacoes === undefined ? cur.notificacoes : !!input.prefs.notificacoes, perfilPublico: input.prefs.perfilPublico === undefined ? cur.perfilPublico : !!input.prefs.perfilPublico, mostrarEmail: input.prefs.mostrarEmail === undefined ? cur.mostrarEmail : !!input.prefs.mostrarEmail };
+    }
+    const user = this.db.users.update(ctx.user.id, patch);
+    this.hub.publish('conta', { campo: Object.keys(patch) }, { type: 'utilizador', userId: user.id });
+    return user;
+  }
+
+  sessionList(ctx) {
+    return this.sessions.listFor(ctx.user.id).map((s) => ({ ...s, current: s.id === ctx.session.id }));
+  }
+
+  revoke(ctx, id) {
+    const s = this.db.sessions.peek(id);
+    if (s && s.userId === ctx.user.id) this.db.sessions.remove(id);
+  }
+}
+
+module.exports = AuthService;

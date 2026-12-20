@@ -1,0 +1,24 @@
+{{> head}}
+{{> header}}
+<div class="wrap account" data-account>
+  <header class="pagehead"><h1>{{t "account.title"}}</h1><p class="mono">{{t "account.public_url"}}: <a href="/perfil=?{{page.user.publicId}}">/perfil=?{{page.user.publicId}}</a></p></header>
+  <div class="account__grid">
+    <form class="panel" data-form="profile"><h2 class="panel__t">{{t "account.profile"}}</h2>
+      <label>{{t "auth.name"}}<input name="name" maxlength="80" value="{{page.user.name}}"></label>
+      <label>{{t "account.headline"}}<input name="headline" maxlength="120" value="{{page.user.headline}}"></label>
+      <label>{{t "account.bio"}}<textarea name="bio" rows="3" maxlength="400">{{page.user.bio}}</textarea></label>
+      <label class="check"><input type="checkbox" name="publicProfile" {{#if page.user.publicProfile}}checked{{/if}}> {{t "account.privacy_public"}}</label>
+      <p class="form-error" data-error hidden></p><button class="btn" type="submit">{{t "account.save"}}</button></form>
+    <form class="panel" data-form="prefs"><h2 class="panel__t">{{t "account.preferences"}}</h2>
+      <label>{{t "account.language"}}<select name="lang">{{#each page.languages}}<option value="{{code}}" {{#if current}}selected{{/if}}>{{name}}</option>{{/each}}</select></label>
+      <label>{{t "account.theme"}}<select name="theme">{{#each themes}}<option value="{{key}}">{{label}}</option>{{/each}}</select></label>
+      <p class="form-error" data-error hidden></p><button class="btn" type="submit">{{t "account.save"}}</button></form>
+    <form class="panel" data-form="password"><h2 class="panel__t">{{t "account.change_password"}}</h2>
+      <label>{{t "account.current_password"}}<input name="current" type="password" autocomplete="current-password"></label>
+      <label>{{t "account.new_password"}}<input name="next" type="password" autocomplete="new-password"></label>
+      <p class="form-error" data-error hidden></p><button class="btn" type="submit">{{t "account.save"}}</button></form>
+    <section class="panel"><h2 class="panel__t">{{t "account.sessions"}}</h2><ul class="sessions" data-sessions></ul></section>
+  </div>
+  <button class="btn btn--ghost" type="button" data-action="logout">{{t "nav.logout"}}</button>
+</div>
+{{> footer}}

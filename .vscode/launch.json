@@ -1,0 +1,22 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "O OLHO - iniciar servidor",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/server/index.js",
+      "cwd": "${workspaceFolder}",
+      "env": { "PORT": "3000" },
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "O OLHO - testes",
+      "type": "node",
+      "request": "launch",
+      "runtimeArgs": ["--test", "tests/unit.test.js", "tests/e2e.test.js"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    }
+  ]
+}

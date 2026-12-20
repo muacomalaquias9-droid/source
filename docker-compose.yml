@@ -1,0 +1,17 @@
+services:
+  olho:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      SITE_URL: "https://o-seu-dominio.ao"
+      COOKIE_SECURE: "1"
+      CONFIAR_PROXY: "1"
+      OLHO_CHAVE: "${OLHO_CHAVE}"
+      ADMIN_EMAIL: "suporte@olho.ao"
+      ADMIN_SENHA: "${ADMIN_SENHA:-1315olho}"
+    volumes:
+      - olho-dados:/dados
+volumes:
+  olho-dados:

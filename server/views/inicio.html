@@ -1,0 +1,41 @@
+{{> head}}
+{{> header}}
+<div class="wrap grid">
+  <div class="col-main">
+    {{#if empty}}
+    <div class="empty">{{icon olho}}<p>{{t "home.empty"}}</p></div>
+    {{else}}
+    {{#if hero}}
+    <section class="hero">
+      <a class="hero__link" href="{{hero.url}}">
+        <img src="{{hero.cover}}" alt="{{hero.coverAlt}}" width="960" height="540">
+        <span class="hero__shade"></span>
+        <span class="hero__body">
+          <span class="card__meta">{{#if hero.category}}<span class="tag">{{hero.category.name}}</span>{{/if}}</span>
+          <h1 class="hero__title">{{hero.title}}</h1>
+          <span class="hero__meta"><span>{{hero.dateLabel}}</span><span>·</span><span>{{hero.readingMinutes}} min</span></span>
+        </span>
+      </a>
+    </section>
+    {{/if}}
+    <section class="block"><div class="block__head"><h2 class="block__t">{{t "home.by_section"}}</h2></div>
+      <div class="explore">{{#each page.categories}}<a class="orb" href="{{url}}"><img src="/ilustracao/{{theme}}-{{id}}.svg" alt="" width="76" height="76" loading="lazy"><span>{{name}}</span></a>{{/each}}</div></section>
+    {{#if picks}}
+    <section class="block"><div class="block__head"><h2 class="block__t">{{t "home.curated"}}</h2></div><div class="cards cards--2">{{#each picks}}{{> card}}{{/each}}</div></section>
+    {{/if}}
+    <section class="block" data-feed>
+      <div class="tabs" role="tablist">{{#each tabs}}<a class="tab {{#if active}}is-on{{/if}}" role="tab" href="/app?aba={{key}}">{{label}}</a>{{/each}}</div>
+      <div class="cards cards--list" data-feed-list>{{#each feed}}{{> card}}{{/each}}</div>
+      {{#if pagination.show}}<nav class="pager">{{#if pagination.hasPrev}}<a class="btn btn--ghost" href="{{pagination.prev}}">←</a>{{/if}}<span>{{pagination.page}} / {{pagination.pages}}</span>{{#if pagination.hasNext}}<a class="btn btn--ghost" href="{{pagination.next}}">→</a>{{/if}}</nav>{{/if}}
+    </section>
+    {{#each sections}}
+    <section class="block"><div class="block__head"><h2 class="block__t">{{name}}</h2><a class="block__more" href="{{url}}">{{t "common.read_more"}}</a></div><div class="cards cards--3">{{#each items}}{{> card}}{{/each}}</div></section>
+    {{/each}}
+    {{/if}}
+  </div>
+  <aside class="col-side">
+    {{#if mostRead}}<section class="panel"><h2 class="panel__t">{{icon chama}} {{t "home.most_read"}}</h2>{{#each mostRead}}{{> row}}{{/each}}</section>{{/if}}
+    <section class="panel panel--cta"><h2 class="panel__t">{{icon correio}} {{t "newsletter.title"}}</h2><p>{{t "newsletter.lead"}}</p><a class="btn" href="/newsletter">{{t "newsletter.submit"}}</a></section>
+  </aside>
+</div>
+{{> footer}}

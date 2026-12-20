@@ -1,0 +1,30 @@
+{{> head}}
+<body class="authpage" data-layout="auth" data-path="/registar">
+{{> splash}}
+<div class="authgrid">
+  <aside class="authart">
+    <a class="authart__logo" href="/"><img src="/logo.svg" alt="{{page.siteName}}" width="150" height="38"></a>
+    <img class="authart__img" src="/ilustracao/ia-registar.svg" alt="" width="640" height="640">
+    <div class="authart__card glass"><strong>Crie a sua conta</strong><span>Comente, reaja, receba notificações e mantenha o seu perfil público em /perfil=?ID.</span></div>
+  </aside>
+  <section class="authpane">
+    <a class="authback" href="/">{{icon seta}} {{t "erro.back_home"}}</a>
+    <form class="authform" data-form="register" novalidate>
+      <span class="authform__ico">{{icon olho}}</span>
+      <h1>{{t "auth.register_title"}}</h1>
+      <p class="authform__sub">{{t "auth.register_sub"}}</p>
+      <label class="field"><span class="field__ico">{{icon utilizador}}</span><input name="name" autocomplete="name" required maxlength="80" placeholder="{{t "auth.name"}}" aria-label="{{t "auth.name"}}"></label>
+      <div class="field-row">
+        <label class="field"><span class="field__ico">@</span><input name="username" autocomplete="username" required maxlength="30" pattern="[a-zA-Z0-9_.]{3,30}" placeholder="{{t "auth.username"}}" aria-label="{{t "auth.username"}}"></label>
+        <label class="field"><span class="field__ico">{{icon correio}}</span><input name="email" type="email" autocomplete="email" required maxlength="160" placeholder="{{t "auth.email"}}" aria-label="{{t "auth.email"}}"></label>
+      </div>
+      <label class="field"><span class="field__ico">{{icon cadeado}}</span><input name="password" type="password" autocomplete="new-password" required maxlength="200" placeholder="{{t "auth.password"}}" aria-label="{{t "auth.password"}}"><button class="field__eye" type="button" data-toggle-pass aria-label="Mostrar">{{icon olho}}</button></label>
+      <div class="meter" data-meter><i></i><i></i><i></i><i></i></div>
+      <p class="hint">12+ caracteres, com maiúscula, minúscula, número e símbolo.</p>
+      <p class="form-error" data-error hidden></p>
+      <button class="btn btn--block" type="submit">{{t "nav.register"}}</button>
+      <p class="authform__alt">{{t "auth.have_account"}} <a href="/entrar">{{t "nav.login"}}</a></p>
+    </form>
+  </section>
+</div>
+{{> scripts}}

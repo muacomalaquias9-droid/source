@@ -1,0 +1,26 @@
+(function () {
+  const h = window.h;
+
+  class DashboardView extends window.BaseView {
+    get title() { return 'Painel'; }
+
+    async render(root) {
+      const d = await this.api.get('/api/admin/painel');
+      const a = d.articles;
+      root.appendChild(h('div', { class: 'kpis' }, this.kpi('Publicados', a.publicado || 0), this.kpi('Em revisao', a.revisao || 0), this.kpi('Rascunhos', a.rascunho || 0), this.kpi('Agendados', a.agendado || 0),
+        d.subscribers ? this.kpi('Subscritores ativos', d.subscribers.ativo || 0) : null, d.pendingComments !== undefined ? this.kpi('Comentarios por moderar', d.pendingComments) : null));
+      if (d.analytics) {
+        const chart = h('div', { class: 'chart' });
+        chart.appendChild(window.Charts.line(d.analytics.series, [{ key: 'views', color: 'var(--ac)' }, { key: 'visitors', color: 'var(--in)' }]));
+        root.appendChild(this.box('Ultimos 7 dias (visualizacoes e visitantes aproximados)', chart, h('p', { class: 'hint', text: d.analytics.notes.estimated })));
+      }
+      if (d.ia) {
+        root.appendChild(h('div', { class: 'split' },
+          this.box('O OLHO IA', h('div', { class: 'kpis' }, ...Object.entries(d.ia).filter(([, v]) => typeof v !== 'object').slice(0, 8).map(([k, v]) => this.kpi(k.replace(/_/g, ' '), v)))),
+          this.box('Fila de tarefas', h('div', { class: 'kpis' }, ...Object.entries(d.jobs || {}).map(([k, v]) => this.kpi(k, typeof v === 'object' ? JSON.stringify(v) : v))))));
+      }
+    }
+  }
+
+  window.DashboardView = DashboardView;
+})();

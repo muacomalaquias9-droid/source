@@ -1,0 +1,39 @@
+.glass{position:relative;isolation:isolate;background:rgba(255,255,255,.46);-webkit-backdrop-filter:blur(22px) saturate(1.9) brightness(1.04);backdrop-filter:blur(22px) saturate(1.9) brightness(1.04);border:1px solid rgba(255,255,255,.72);box-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.35),inset 0 0 18px rgba(255,255,255,.28),0 10px 30px rgba(40,52,110,.16)}
+.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;background:linear-gradient(118deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,0) 30%,rgba(255,255,255,0) 70%,rgba(255,255,255,.3) 100%)}
+html[data-theme="escuro"] .glass{background:rgba(30,37,50,.5);border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 1px rgba(255,255,255,.2),inset 0 -1px 1px rgba(255,255,255,.05),0 10px 30px rgba(0,0,0,.4)}
+html[data-theme="escuro"] .glass::after{background:linear-gradient(118deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,0) 30%,rgba(255,255,255,0) 70%,rgba(255,255,255,.06) 100%)}
+@media(prefers-color-scheme:dark){html[data-theme="auto"] .glass{background:rgba(30,37,50,.5);border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 1px rgba(255,255,255,.2),0 10px 30px rgba(0,0,0,.4)}html[data-theme="auto"] .glass::after{background:linear-gradient(118deg,rgba(255,255,255,.12),rgba(255,255,255,0) 30%,rgba(255,255,255,0) 70%,rgba(255,255,255,.06))}}
+
+.lens{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:999px;z-index:0;pointer-events:none;opacity:0;background:rgba(255,255,255,.34);-webkit-backdrop-filter:blur(3px) saturate(2.2) brightness(1.1);backdrop-filter:blur(3px) saturate(2.2) brightness(1.1);border:1px solid rgba(255,255,255,.95);box-shadow:inset 0 2px 6px rgba(255,255,255,.95),inset 0 -3px 8px rgba(79,107,237,.28),inset 3px 0 6px rgba(255,120,160,.16),inset -3px 0 6px rgba(80,200,255,.2),0 6px 16px rgba(40,52,110,.22);transition:left .42s cubic-bezier(.3,1.35,.5,1),width .42s cubic-bezier(.3,1.35,.5,1),opacity .2s}
+.lens.is-ready{opacity:1}
+html[data-theme="escuro"] .lens{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.4);box-shadow:inset 0 2px 6px rgba(255,255,255,.3),inset 0 -3px 8px rgba(79,107,237,.4),0 6px 16px rgba(0,0,0,.4)}
+
+[data-lens-nav]>a,[data-lens-nav]>button{position:relative;z-index:1}
+
+.topbar{background:transparent;position:sticky;top:0;z-index:40;padding-bottom:4px}
+.chips-wrap{max-width:1240px;margin:0 auto;padding:4px 24px 8px;display:flex;justify-content:center}
+.chips{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:5px;margin:0;max-width:100%;border-radius:999px}
+.chips::-webkit-scrollbar{display:none}
+.chips .chip{position:relative;z-index:1;background:none;border:0;padding:.6em 1.15em;color:var(--tx2);font-weight:700;border-radius:999px}
+.chips .chip:hover{color:var(--tx)}
+.chips .chip.is-on{background:none;color:var(--ac);border:0}
+.chips .chip svg{width:16px;height:16px}
+
+.topbar__in{padding:14px 24px 6px}
+.topbar .search input{background:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.icon-btn{background:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html[data-theme="escuro"] .icon-btn,html[data-theme="escuro"] .topbar .search input{background:rgba(30,37,50,.7)}
+
+@media(max-width:860px){
+  .chips-wrap{padding:2px 12px 8px;justify-content:flex-start}
+  .bottomnav{display:flex;position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:45;border-radius:999px;padding:6px;background:rgba(255,255,255,.5);overflow:hidden}
+  .bottomnav a,.bottomnav button{flex:1;display:grid;place-items:center;gap:1px;height:54px;align-content:center;border:0;background:none;border-radius:999px;color:var(--tx2);cursor:pointer;font-weight:700;font-size:.62rem;flex-direction:column}
+  .bottomnav svg{width:22px;height:22px}
+  .bottomnav span{display:block}
+  .bottomnav .is-on{background:none;color:var(--ac);flex:1}
+  .bottomnav .lens{top:5px;bottom:5px}
+}
+@media(min-width:861px){.bottomnav{display:none}}
+.chip{display:inline-flex;align-items:center;gap:.5em;white-space:nowrap;font-size:.88rem}
+.bottomnav span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.bottomnav a,.bottomnav button{min-width:0;padding:0 2px}

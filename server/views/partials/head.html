@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="{{page.lang}}" dir="{{page.dir}}" data-theme="{{page.theme}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{{page.meta.title}}</title>
+<meta name="description" content="{{page.meta.description}}">
+<meta name="robots" content="{{page.meta.robots}}">
+<meta name="csrf-token" content="{{page.csrf}}">
+<meta name="theme-color" content="#f3f5fb">
+<link rel="canonical" href="{{page.meta.canonical}}">
+<link rel="alternate" type="application/rss+xml" title="{{page.siteName}}" href="/rss.xml">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta property="og:site_name" content="{{page.siteName}}">
+<meta property="og:type" content="{{page.meta.type}}">
+<meta property="og:title" content="{{page.meta.title}}">
+<meta property="og:description" content="{{page.meta.description}}">
+<meta property="og:url" content="{{page.meta.canonical}}">
+<meta property="og:image" content="{{page.meta.image}}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{page.meta.title}}">
+<meta name="twitter:description" content="{{page.meta.description}}">
+<meta name="twitter:image" content="{{page.meta.image}}">
+{{#if page.meta.published}}<meta property="article:published_time" content="{{page.meta.published}}">{{/if}}
+{{#if page.meta.jsonld}}<script type="application/ld+json">{{{page.meta.jsonld}}}</script>{{/if}}
+<link rel="preload" href="/fontes/DMSans.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="/b/{{#if page.layout == "landing"}}landing{{else}}{{#if page.layout == "chat"}}ia{{else}}{{#if page.layout == "auth"}}auth{{else}}app{{/if}}{{/if}}{{/if}}.css?v={{page.version}}">
+</head>

@@ -1,0 +1,9 @@
+<footer class="foot">
+  <div class="foot__in">
+    <div class="foot__brand"><img src="/logo.svg" alt="{{page.siteName}}" width="130" height="33"><p class="foot__slogan">{{page.slogan}}</p><p class="foot__small">Portal de notícias e análise com validação editorial humana.</p></div>
+    <div><h3>Secções</h3><ul class="foot__links">{{#each page.categories}}<li><a href="{{url}}">{{name}}</a></li>{{/each}}</ul></div>
+    <div><h3>Portal</h3><ul class="foot__links"><li><a href="/app">Abrir a app</a></li><li><a href="/ia">O OLHO IA</a></li><li><a href="/pesquisa">{{t "nav.search"}}</a></li><li><a href="/newsletter">{{t "nav.newsletter"}}</a></li><li><a href="/rss.xml">{{t "footer.rss"}}</a></li></ul></div>
+    <div><h3>O OLHO</h3><ul class="foot__links"><li><a href="/sobre">{{t "nav.about"}}</a></li><li><a href="/politica-editorial">{{t "footer.editorial"}}</a></li><li><a href="/privacidade">{{t "footer.privacy"}}</a></li><li><a href="/entrar">{{t "nav.login"}}</a></li><li><a href="/registar">{{t "nav.register"}}</a></li></ul></div>
+    <p class="foot__copy">© {{page.year}} {{page.siteName}}. {{t "footer.rights"}} Criado por Isaac Muaco.</p>
+  </div>
+</footer>

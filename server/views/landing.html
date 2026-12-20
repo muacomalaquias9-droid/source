@@ -1,0 +1,127 @@
+{{> head}}
+<body class="landing" data-layout="landing" data-path="/">
+{{> splash}}
+<header class="l-head">
+  <div class="l-head__in">
+    <div class="l-social"><a href="/rss.xml" aria-label="RSS">{{icon antena}}</a><a href="/newsletter" aria-label="{{t "nav.newsletter"}}">{{icon correio}}</a><a href="/entrar" aria-label="{{t "nav.login"}}">{{icon utilizador}}</a></div>
+    <a class="l-logo" href="/" aria-label="{{page.siteName}}"><img src="/logo.svg" alt="{{page.siteName}}" width="190" height="48"><small>{{page.slogan}}</small></a>
+    <form class="l-search" action="/pesquisa" method="get" role="search"><input type="search" name="q" placeholder="{{t "nav.search"}}" maxlength="80" aria-label="{{t "nav.search"}}"><button type="submit" aria-label="{{t "nav.search"}}">{{icon pesquisa}}</button></form>
+  </div>
+  <nav class="l-nav" aria-label="{{t "nav.sections"}}">
+    <div class="l-nav__in">
+      <a class="is-on" href="/">{{t "nav.home"}}</a>
+      {{#each page.categories}}<a href="{{url}}">{{name}}</a>{{/each}}
+      <a href="/newsletter">{{t "nav.newsletter"}}</a>
+      <a class="l-nav__cta" href="/app">Abrir a app</a>
+    </div>
+  </nav>
+</header>
+<main id="conteudo" class="l-main">
+  <section class="hero">
+    <div class="hero__txt">
+      <span class="eyebrow">{{page.siteName}} · Portal de notícias</span>
+      <h1>O que move Angola, África e o mundo, explicado com rigor.</h1>
+      <p>Cibersegurança, inteligência artificial, direito digital, tecnologia, mineração, energia e geopolítica. Cada publicação passa por validação editorial humana e indica as suas fontes.</p>
+      <div class="hero__cta"><a class="btn-g" href="/app">Abrir a app</a><a class="btn-o" href="/ia">Falar com a IA</a></div>
+      <ul class="hero__stats">
+        <li><strong>{{stats.sections}}</strong><span>secções editoriais</span></li>
+        <li><strong>{{stats.languages}}</strong><span>idiomas</span></li>
+        <li><strong>{{stats.knowledge}}</strong><span>respostas na base da IA</span></li>
+        <li><strong>&infin;</strong><span>mensagens grátis na IA</span></li>
+      </ul>
+    </div>
+    <div class="hero__art">
+      <img class="ha ha--1" src="/img/portal/verde-portatil.jpg" alt="Leitora a navegar num portátil" width="736" height="736" fetchpriority="high">
+      <img class="ha ha--2" src="/img/portal/verde-telemovel.jpg" alt="Leitora a usar o telemóvel" width="736" height="736">
+      <img class="ha ha--3" src="/img/portal/verde-chao.jpg" alt="Leitor com portátil e telemóvel" width="736" height="736">
+    </div>
+  </section>
+
+  {{#if hasMosaic}}
+  <section class="block">
+    <div class="block__head"><span class="eyebrow">Em destaque</span><h2 class="h-big">Últimas publicações</h2></div>
+    <div class="mosaic" data-n="{{mosaicCount}}">
+      {{#each big}}<div class="m-big">{{> tile}}</div>{{/each}}
+      {{#each r1}}<div class="m-r1">{{> tile}}</div>{{/each}}
+      {{#each r2}}<div class="m-r2">{{> tile}}</div>{{/each}}
+      {{#each s1}}<div class="m-s1">{{> tile}}</div>{{/each}}
+      {{#each s2}}<div class="m-s2">{{> tile}}</div>{{/each}}
+    </div>
+  </section>
+  {{else}}
+  <section class="block soonrow">
+    <img src="/img/portal/azul-redacao.jpg" alt="" width="700" height="400" loading="lazy">
+    <div>
+      <span class="eyebrow">Primeira edição</span>
+      <h2 class="h-big">A redação está a preparar as primeiras publicações.</h2>
+      <p>Aqui vai aparecer o mosaico com as notícias em destaque, as análises mais lidas e as últimas publicações por secção. Enquanto isso, explore as secções, converse com a IA ou subscreva a newsletter para receber a primeira edição.</p>
+      <a class="btn-k" href="/newsletter">Subscrever a newsletter</a>
+    </div>
+  </section>
+  {{/if}}
+
+  <section class="block">
+    <div class="block__head"><span class="eyebrow">Explorar</span><h2 class="h-big">Sete frentes editoriais</h2></div>
+    <div class="sgrid">{{#each sections}}<a class="scard" href="{{url}}"><img src="{{img}}" alt="" loading="lazy" width="400" height="400"><span class="scard__shade"></span><span class="scard__t"><b>{{name}}</b><small>{{description}}</small></span></a>{{/each}}</div>
+  </section>
+
+  <div class="l-cols">
+    <div class="l-colmain">
+      {{#if hasPicks}}
+      <section class="picks">
+        <div class="block__head"><span class="eyebrow">{{t "home.curated"}}</span><h2 class="h-big">Escolhas da redação</h2></div>
+        <div class="picks__grid">
+          {{#each pickMain}}<a class="pick" href="{{url}}"><img src="{{cover}}" alt="" loading="lazy" width="640" height="420"><h3>{{title}}</h3><p>{{summary}}</p><small>{{dateLabel}}</small></a>{{/each}}
+          <div class="picks__list">{{#each pickList}}{{> mini}}{{/each}}</div>
+        </div>
+      </section>
+      {{/if}}
+
+      <section class="split">
+        <img src="/img/portal/verde-ondas.jpg" alt="" width="736" height="736" loading="lazy">
+        <div><span class="eyebrow">O OLHO IA</span><h2>Uma assistente que lê, calcula e pesquisa por si.</h2><p>Faça perguntas, envie documentos para resumir, peça cálculos e conversões e pesquise na web a partir da mesma conversa. O histórico fica guardado na sua conta e a utilização é gratuita e sem limite de mensagens.</p><ul class="ticks"><li>{{icon visto}} Resumos de PDF, DOCX e TXT</li><li>{{icon visto}} Respostas com fontes indicadas</li><li>{{icon visto}} Histórico em todos os dispositivos</li></ul><a class="btn-k" href="/ia">Abrir o chat</a></div>
+      </section>
+
+      <section class="split split--rev">
+        <img src="/img/portal/azul-claro-posts.jpg" alt="" width="736" height="368" loading="lazy">
+        <div><span class="eyebrow">Verificação</span><h2>Factos separados de alegações e opiniões.</h2><p>Cada artigo mostra o seu estado: confirmado, alegação, análise ou opinião, e lista as fontes usadas. Nada é publicado sem aprovação de uma pessoa da redação.</p><ul class="ticks"><li>{{icon verificado}} Fontes sempre visíveis</li><li>{{icon escudo}} Revisão editorial humana</li><li>{{icon documento}} Política editorial pública</li></ul><a class="btn-o btn-o--dark" href="/politica-editorial">Ler a política editorial</a></div>
+      </section>
+
+      <section class="split">
+        <img src="/img/portal/direcoes.jpg" alt="" width="735" height="490" loading="lazy">
+        <div><span class="eyebrow">Contexto</span><h2>Menos ruído, mais compreensão.</h2><p>Monitorizamos fontes abertas, agrupamos notícias repetidas e destacamos o que é novo. O leitor recebe o essencial com contexto local e internacional.</p><a class="btn-o btn-o--dark" href="/app?aba=mais-lidas">Ver as mais lidas</a></div>
+      </section>
+    </div>
+    <aside class="l-side">
+      {{#if hasSpotlight}}<section class="spot"><span class="eyebrow">Spotlight</span>{{#each spotlight}}{{> mini}}{{/each}}</section>{{/if}}
+      <section class="subscribe">
+        <img src="/img/portal/redes-sociais.jpg" alt="" width="736" height="736" loading="lazy">
+        <h3>{{t "newsletter.title"}}</h3><p>{{t "newsletter.lead"}}</p>
+        <form data-form="newsletter" novalidate><input name="email" type="email" required maxlength="160" placeholder="{{t "newsletter.email"}}" aria-label="{{t "newsletter.email"}}"><label class="check"><input type="checkbox" name="consent" required> {{t "newsletter.consent"}}</label><p class="form-error" data-error hidden></p><p class="form-ok" data-ok hidden>{{t "newsletter.check_email"}}</p><button class="btn-k" type="submit">{{t "newsletter.submit"}}</button></form>
+      </section>
+      <section class="sidebox"><span class="eyebrow">Pergunte à IA</span><a href="/ia?q=O%20que%20%C3%A9%20ciberseguran%C3%A7a%3F">O que é cibersegurança?</a><a href="/ia?q=Quanto%20%C3%A9%2015%25%20de%202400%3F">Quanto é 15% de 2400?</a><a href="/ia?q=Pesquisa%20na%20web%3A%20capital%20de%20Angola">Pesquisa na web: capital de Angola</a></section>
+    </aside>
+  </div>
+
+  <section class="band">
+    <div class="band__head"><span class="eyebrow">Da fonte ao leitor</span><h2 class="h-big">Como trabalha a redação</h2></div>
+    <ol class="steps">
+      <li><b>01</b><h3>Monitorizar</h3><p>Fontes abertas e feeds RSS são lidos continuamente.</p></li>
+      <li><b>02</b><h3>Analisar</h3><p>A IA agrupa duplicados, extrai entidades e propõe temas.</p></li>
+      <li><b>03</b><h3>Redigir</h3><p>Editores escrevem e verificam, com as fontes à vista.</p></li>
+      <li><b>04</b><h3>Aprovar</h3><p>Só depois da aprovação humana o artigo é publicado.</p></li>
+    </ol>
+  </section>
+
+  <section class="gallery">
+    <img src="/img/portal/visor.jpg" alt="" width="736" height="414" loading="lazy">
+    <img src="/img/portal/roxo-portatil.jpg" alt="" width="735" height="481" loading="lazy">
+    <img src="/img/portal/realidade-virtual.jpg" alt="" width="626" height="544" loading="lazy">
+    <div class="gallery__txt"><span class="eyebrow">Para quem lê o futuro</span><h2>Tecnologia, em linguagem clara.</h2><a class="btn-g" href="/app">Começar a ler</a></div>
+  </section>
+
+  <section class="cta"><div><h2>Pronto para ler?</h2><p>Abra a app para pesquisar, comentar e conversar com O OLHO IA.</p></div><a class="btn-g" href="/app">Abrir a app</a></section>
+</main>
+{{> sitefooter}}
+{{> chat}}
+{{> scripts}}

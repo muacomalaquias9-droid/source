@@ -1,0 +1,10 @@
+{{> head}}
+{{> header}}
+<div class="wrap">
+  <header class="pagehead"><h1>{{cat.name}}</h1><p>{{cat.description}}</p>
+    <div class="tabs">{{#each filters}}<a class="tab {{#if active}}is-on{{/if}}" href="{{url}}">{{label}}</a>{{/each}}</div></header>
+  {{#if items}}<div class="cards cards--3">{{#each items}}{{> card}}{{/each}}</div>
+  {{#if pagination.show}}<nav class="pager">{{#if pagination.hasPrev}}<a class="btn btn--ghost" href="{{pagination.prev}}">←</a>{{/if}}<span>{{pagination.page}} / {{pagination.pages}}</span>{{#if pagination.hasNext}}<a class="btn btn--ghost" href="{{pagination.next}}">→</a>{{/if}}</nav>{{/if}}
+  {{else}}<div class="empty">{{icon olho}}<p>{{t "home.empty"}}</p></div>{{/if}}
+</div>
+{{> footer}}

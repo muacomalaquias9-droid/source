@@ -1,0 +1,9 @@
+<article class="card">
+  <a class="card__media" href="{{url}}" tabindex="-1" aria-hidden="true"><img src="{{cover}}" alt="" loading="lazy" width="640" height="400">{{#if category}}<span class="tag">{{category.name}}</span>{{/if}}</a>
+  <div class="card__body">
+    <div class="card__meta">{{#if category}}<a class="tag" href="{{category.url}}">{{category.name}}</a>{{/if}}{{#if breaking}}<span class="tag tag--hot">{{icon chama}}</span>{{/if}}</div>
+    <h3 class="card__title"><a href="{{url}}">{{title}}</a></h3>
+    {{#if summary}}<p class="card__sum">{{summary}}</p>{{/if}}
+    <div class="card__foot">{{#if author}}<span class="card__who"><span class="avatar" data-bg="{{author.avatarColor}}">{{author.name}}</span>{{author.name}}</span>{{/if}}<span>{{dateLabel}}</span><span>{{readingMinutes}} min</span>{{#if isIa}}<span class="badge">IA</span>{{/if}}</div>
+  </div>
+</article>

@@ -1,0 +1,8 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Iniciar O OLHO", "type": "shell", "command": "node server/index.js", "isBackground": true, "problemMatcher": [], "group": "build" },
+    { "label": "Copia de seguranca", "type": "shell", "command": "node scripts/backup.js", "problemMatcher": [] },
+    { "label": "Repor palavra-passe admin", "type": "shell", "command": "node scripts/reset-admin.js", "problemMatcher": [] }
+  ]
+}

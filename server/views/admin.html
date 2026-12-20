@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="{{page.lang}}" dir="{{page.dir}}" data-theme="{{page.theme}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="csrf-token" content="{{page.csrf}}">
+<title>Painel | {{page.siteName}}</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="adm">
+<aside class="side" data-side>
+  <a class="side__brand" href="/admin"><img src="/logo.svg" alt="{{page.siteName}}" width="120" height="30"></a>
+  <nav class="side__nav" data-nav></nav>
+  <a class="side__site" href="/">{{icon casa}} Ver site</a>
+</aside>
+<div class="adm__main">
+  <header class="adm__top"><button class="icon-btn only-mobile" type="button" data-action="side" aria-label="Menu">{{icon menu}}</button><h1 data-title>Painel</h1><div class="adm__tools"><span class="live" data-live>{{icon olho}}</span><button class="icon-btn" type="button" data-action="theme" aria-label="Tema">{{icon lua}}</button><span class="avatar avatar--sm" data-bg="{{page.user.avatarColor}}">{{page.user.name}}</span></div></header>
+  <main class="adm__view" data-view><p class="hint">...</p></main>
+</div>
+<div class="modal" data-modal hidden><div class="modal__box" data-modal-box></div></div>
+<div class="toasts" data-toasts aria-live="polite"></div>
+<script src="/js/core/Api.js"></script>
+<script src="/js/core/Theme.js"></script>
+<script src="/js/core/Toast.js"></script>
+<script src="/js/core/Realtime.js"></script>
+<script src="/js/admin/Dom.js"></script>
+<script src="/js/admin/Modal.js"></script>
+<script src="/js/admin/Charts.js"></script>
+<script src="/js/admin/views/BaseView.js"></script>
+<script src="/js/admin/views/DashboardView.js"></script>
+<script src="/js/admin/views/ArticlesView.js"></script>
+<script src="/js/admin/views/EditorView.js"></script>
+<script src="/js/admin/views/AiView.js"></script>
+<script src="/js/admin/views/SourcesView.js"></script>
+<script src="/js/admin/views/NewsletterView.js"></script>
+<script src="/js/admin/views/MediaView.js"></script>
+<script src="/js/admin/views/AnalyticsView.js"></script>
+<script src="/js/admin/views/UsersView.js"></script>
+<script src="/js/admin/views/CategoriesView.js"></script>
+<script src="/js/admin/views/CommentsView.js"></script>
+<script src="/js/admin/views/SettingsView.js"></script>
+<script src="/js/admin/views/LanguagesView.js"></script>
+<script src="/js/admin/views/BackupsView.js"></script>
+<script src="/js/admin/views/AuditView.js"></script>
+<script src="/js/admin/App.js"></script>
+</body>
+</html>

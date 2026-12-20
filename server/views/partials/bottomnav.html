@@ -1,0 +1,7 @@
+<nav class="bottomnav glass" aria-label="Principal" data-lens-nav>
+  <a href="/app" class="{{#if page.path == "/app"}}is-on{{/if}}">{{icon casa}}<span>{{t "nav.home"}}</span></a>
+  <a href="/pesquisa" class="{{#if page.path == "/pesquisa"}}is-on{{/if}}">{{icon pesquisa}}<span>{{t "nav.search"}}</span></a>
+  <a href="/ia">{{icon chat}}<span>IA</span></a>
+  <a href="/newsletter" class="{{#if page.path == "/newsletter"}}is-on{{/if}}">{{icon correio}}<span>{{t "nav.newsletter"}}</span></a>
+  <a href="{{#if page.user}}/conta{{else}}/entrar{{/if}}" class="{{#if page.path == "/conta"}}is-on{{/if}}">{{icon utilizador}}<span>{{#if page.user}}{{t "nav.account"}}{{else}}{{t "nav.login"}}{{/if}}</span></a>
+</nav>

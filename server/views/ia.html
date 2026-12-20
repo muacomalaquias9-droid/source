@@ -1,0 +1,56 @@
+{{> head}}
+<body class="iapage" data-layout="chat" data-path="/ia">
+<div class="navbar" data-navbar></div>
+<template data-icons>
+  <span data-i="copiar">{{icon copiar}}</span><span data-i="gostar">{{icon gostar}}</span><span data-i="naogostar">{{icon naogostar}}</span><span data-i="repetir">{{icon repetir}}</span><span data-i="editar">{{icon editar}}</span><span data-i="lixo">{{icon lixo}}</span><span data-i="visto">{{icon visto}}</span><span data-i="documento">{{icon documento}}</span><span data-i="fechar">{{icon fechar}}</span><span data-i="olho">{{icon olho}}</span>
+</template>
+<div class="iaapp" data-chatapp data-logged="{{#if page.user}}1{{/if}}" data-name="{{page.user.name}}">
+  <aside class="iaside" data-side aria-label="{{t "ia.history"}}">
+    <div class="iaside__head">
+      <strong>{{t "ia.history"}}</strong>
+      <button class="icon-btn" type="button" data-act="close-side" aria-label="Fechar">{{icon fechar}}</button>
+    </div>
+    <button class="iabtn-new" type="button" data-act="new">{{icon mais}} {{t "ia.new"}}</button>
+    <div class="iaside__list" data-list></div>
+    {{#if page.user}}{{else}}<a class="iaside__hint" href="/entrar?next=/ia">{{icon cadeado}} {{t "ia.login_hint"}}</a>{{/if}}
+    <a class="iaside__back" href="/app">{{icon seta}} {{page.siteName}}</a>
+  </aside>
+  <div class="iascrim" data-act="close-side"></div>
+  <section class="iamain" data-main>
+    <header class="iatop">
+      <button class="icon-btn" type="button" data-act="open-side" aria-label="{{t "ia.history"}}">{{icon menu}}</button>
+      <div class="iatop__id"><span class="iatop__logo">{{icon olho}}</span><strong>O OLHO IA</strong><small><i class="dot"></i>{{t "ia.sub"}}</small></div>
+      <button class="icon-btn" type="button" data-act="new" aria-label="{{t "ia.new"}}">{{icon editar}}</button>
+      {{#if page.user}}<a class="iatop__me" href="/conta" aria-label="{{t "nav.account"}}"><span class="avatar" data-bg="{{page.user.avatarColor}}">{{page.user.name}}</span></a>{{else}}<a class="icon-btn" href="/entrar?next=/ia" aria-label="{{t "nav.login"}}">{{icon utilizador}}</a>{{/if}}
+    </header>
+    <div class="ialog" data-log>
+      <div class="iaempty" data-empty>
+        <h1><span class="iaempty__hi">{{t "ia.hello"}}</span> <span class="iaempty__name" data-greet></span><br>{{t "ia.help"}}</h1>
+        <div class="iabrand">{{icon olho}} <strong>O OLHO IA</strong></div>
+        <div class="iacards">
+          <button class="iacard iacard--img iacard--big" type="button" data-ask="{{t "ia.s2"}}"><img src="/img/portal/verde-mesas.jpg" alt="" width="368" height="368"><span class="iacard__t">{{t "ia.s2"}}</span><span class="iacard__ico">{{icon escudo}}</span></button>
+          <button class="iacard" type="button" data-ask="{{t "ia.s1"}}"><span class="iacard__t">{{t "ia.s1"}}</span><span class="iacard__ico">{{icon grafico}}</span></button>
+          <button class="iacard" type="button" data-ask="{{t "ia.s3"}}"><span class="iacard__t">{{t "ia.s3"}}</span><span class="iacard__ico">{{icon web}}</span></button>
+          <button class="iacard iacard--img" type="button" data-ask="{{t "ia.s4"}}"><img src="/img/portal/visor.jpg" alt="" width="368" height="207"><span class="iacard__t">{{t "ia.s4"}}</span><span class="iacard__ico">{{icon olho}}</span></button>
+        </div>
+      </div>
+    </div>
+    <form class="iacomposer" data-composer autocomplete="off">
+      <div class="iafiles" data-files></div>
+      <div class="iabox">
+        <textarea rows="1" data-input maxlength="4000" placeholder="{{t "ia.placeholder"}}" aria-label="{{t "ia.placeholder"}}"></textarea>
+        <div class="iabox__row">
+          <input type="file" data-file multiple hidden>
+          <input type="file" data-photo accept="image/*" hidden>
+          <button class="iatool" type="button" data-act="attach" aria-label="{{t "ia.attach"}}" title="{{t "ia.attach"}}">{{icon upload}}</button>
+          <button class="iatool" type="button" data-act="photo" aria-label="Imagem" title="Imagem">{{icon camera}}</button>
+          <button class="iatool iatool--web is-on" type="button" data-act="web" aria-pressed="true" aria-label="{{t "ia.web"}}" title="{{t "ia.web"}}">{{icon web}}</button>
+          <span class="iabox__sp"></span>
+          <button class="iasend" type="submit" data-send aria-label="Enviar">{{icon enviar}}</button>
+          <button class="iasend iasend--stop" type="button" data-act="stop" aria-label="Parar" hidden>{{icon parar}}</button>
+        </div>
+      </div>
+    </form>
+  </section>
+</div>
+{{> scripts}}

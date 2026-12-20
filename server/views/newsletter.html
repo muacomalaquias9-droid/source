@@ -1,0 +1,14 @@
+{{> head}}
+{{> header}}
+<div class="auth">
+  <form class="authcard" data-form="newsletter" novalidate>
+    <h1>{{icon correio}} {{t "newsletter.title"}}</h1><p>{{t "newsletter.lead"}}</p>
+    <label>{{t "newsletter.name"}}<input name="name" maxlength="80"></label>
+    <label>{{t "newsletter.email"}}<input name="email" type="email" required maxlength="160" autocomplete="email"></label>
+    <fieldset><legend>{{t "newsletter.topics"}}</legend>{{#each topics}}<label class="check"><input type="checkbox" name="topics" value="{{slug}}"> {{name}}</label>{{/each}}</fieldset>
+    <label class="check"><input type="checkbox" name="consent" required> {{t "newsletter.consent"}}</label>
+    <p class="form-error" data-error hidden></p><p class="form-ok" data-ok hidden>{{t "newsletter.check_email"}}</p>
+    <button class="btn btn--block" type="submit">{{t "newsletter.submit"}}</button>
+  </form>
+</div>
+{{> footer}}

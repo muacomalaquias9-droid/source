@@ -1,0 +1,49 @@
+<body class="site" data-layout="app" data-path="{{page.path}}" data-logged="{{#if page.user}}1{{else}}0{{/if}}">
+{{> splash}}
+<a class="skip" href="#conteudo">{{t "common.read_more"}}</a>
+<header class="topbar">
+  <div class="topbar__in">
+    <button class="icon-btn only-mobile" type="button" data-action="menu" aria-label="Menu">{{icon menu}}</button>
+    <a class="brand" href="/app" aria-label="{{page.siteName}}"><img src="/logo.svg" alt="{{page.siteName}}" width="132" height="34"></a>
+    <form class="search" action="/pesquisa" method="get" role="search" data-suggest>
+      <span class="search__ico">{{icon pesquisa}}</span>
+      <input type="search" name="q" placeholder="{{t "search.placeholder"}}" autocomplete="off" maxlength="80" aria-label="{{t "nav.search"}}">
+      <ul class="search__list" hidden></ul>
+    </form>
+    <div class="topbar__tools">
+      <div class="menu-wrap">
+        <button class="icon-btn" type="button" data-action="lang" aria-label="{{t "common.language"}}">{{icon globo}}</button>
+        <ul class="menu" data-menu="lang" hidden>
+          {{#each page.languages}}<li><button type="button" class="menu__item" data-lang="{{code}}">{{name}}</button></li>{{/each}}
+        </ul>
+      </div>
+      <button class="icon-btn" type="button" data-action="theme" aria-label="Tema">{{icon lua}}</button>
+      {{#if page.user}}
+      <div class="menu-wrap">
+        <button class="icon-btn" type="button" data-action="notifications" aria-label="Notificações">{{icon sino}}<span class="dot" data-unread hidden></span></button>
+        <div class="menu menu--wide" data-menu="notifications" hidden><div class="menu__head">Notificações</div><ul class="notes" data-notes></ul></div>
+      </div>
+      <a class="avatar" href="/conta" data-bg="{{page.user.avatarColor}}" aria-label="{{t "nav.account"}}">{{page.user.name}}</a>
+      {{else}}
+      <a class="btn btn--ghost" href="/entrar">{{t "nav.login"}}</a>
+      <a class="btn only-wide" href="/registar">{{t "nav.register"}}</a>
+      {{/if}}
+    </div>
+  </div>
+  <div class="chips-wrap"><nav class="chips glass" aria-label="{{t "nav.sections"}}" data-lens-nav>
+    <a class="chip {{#if page.path == "/app"}}is-on{{/if}}" href="/app">{{icon olho}}<span>{{t "nav.home"}}</span></a>
+    {{#each page.categories}}<a class="chip {{#if active}}is-on{{/if}}" href="{{url}}"><span>{{name}}</span></a>{{/each}}
+  </nav></div>
+</header>
+<aside class="drawer" data-drawer hidden>
+  <div class="drawer__panel">
+    <div class="drawer__head"><img src="/logo.svg" alt="" width="110" height="28"><button class="icon-btn" type="button" data-action="menu" aria-label="Fechar">{{icon fechar}}</button></div>
+    <a class="drawer__link" href="/app">{{icon olho}} {{t "nav.home"}}</a>
+    {{#each page.categories}}<a class="drawer__link" href="{{url}}">{{name}}</a>{{/each}}
+    <a class="drawer__link" href="/newsletter">{{icon correio}} {{t "nav.newsletter"}}</a>
+    <a class="drawer__link" href="/">{{icon casa}} Landing</a>
+    <a class="drawer__link" href="/sobre">{{t "nav.about"}}</a>
+    {{#if page.isStaff}}<a class="drawer__link" href="/admin">{{icon escudo}} {{t "nav.admin"}}</a>{{/if}}
+  </div>
+</aside>
+<main id="conteudo" class="main">
