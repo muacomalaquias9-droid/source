@@ -23,7 +23,7 @@ class OlhoIA {
     this.embedder = new HashingEmbedder(128);
     this.index = new Bm25Index();
     this.vectors = new Map();
-    this.classifier = new CategoryClassifier(new ModelStore(deps.config.dataDir, 'classificador'));
+    this.classifier = new CategoryClassifier(new ModelStore(deps.config.dataDir, 'classificador', deps.config.serverless));
     this.entities = new EntityExtractor();
     this.summarizer = new Summarizer();
     this.claims = new ClaimAnalyzer();

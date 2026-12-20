@@ -1,6 +1,5 @@
 'use strict';
-const fs = require('node:fs');
-const path = require('node:path');
+const BlobStore = require('../db/BlobStore');
 const crypto = require('node:crypto');
 const { ValidationError, NotFoundError, ConflictError } = require('../core/Errors');
 const Text = require('../core/Text');
@@ -8,9 +7,8 @@ const Text = require('../core/Text');
 class MediaService {
   constructor(deps) {
     Object.assign(this, deps);
-    this.dir = path.join(this.config.dataDir, 'uploads');
-    fs.mkdirSync(this.dir, { recursive: true, mode: 0o700 });
-    this.maxBytes = this.config.int('UPLOAD_MAX_MB', 8) * 1024 * 1024;
+    this.blobs = BlobStore.create(this.config, this.kv, 'uploads');
+    this.maxBytes = Math.min(this.config.int('UPLOAD_MAX_MB', 8), this.config.serverless ? 4 : 1024) * 1024 * 1024;
   }
 
   sniff(buf) {
@@ -42,7 +40,7 @@ class MediaService {
     const dupe = this.db.media.find({ hash })[0];
     if (dupe) return dupe;
     const storedName = crypto.randomBytes(12).toString('hex') + '.' + info.ext;
-    fs.writeFileSync(path.join(this.dir, storedName), buf, { mode: 0o600 });
+    await this.blobs.put(storedName, buf);
     let filename = 'upload.' + info.ext;
     try { filename = Text.clean(decodeURIComponent(ctx.header('x-nome') || filename), 120).replace(/[^\p{L}\p{N} ._-]/gu, '') || filename; } catch (e) { /* nome por omissao */ }
     const kind = ['imagem', 'capa', 'galeria', 'autor', 'grafico'].includes(ctx.query.tipo) ? ctx.query.tipo : info.mime.startsWith('video') ? 'video' : 'imagem';
@@ -81,20 +79,19 @@ class MediaService {
     return this.view(m);
   }
 
-  remove(ctx, id) {
+  async remove(ctx, id) {
     const m = this.db.media.get(id);
     if (!m) throw new NotFoundError();
     const used = this.usage(id);
     if (used.length) throw new ConflictError('Ficheiro em uso: ' + used.map((u) => u.title).slice(0, 3).join(', '));
-    if (m.storedName) fs.rmSync(path.join(this.dir, m.storedName), { force: true });
+    if (m.storedName) await this.blobs.delete(m.storedName);
     this.db.media.remove(id);
     this.audit.record(ctx, 'media.remover', id, {}, 'aviso');
   }
 
-  file(name) {
+  async read(name) {
     if (!/^[a-f0-9]{24}\.(png|jpg|webp|gif|mp4)$/.test(name)) return null;
-    const file = path.join(this.dir, name);
-    return fs.existsSync(file) ? file : null;
+    return this.blobs.get(name);
   }
 
   stats() {

@@ -32,11 +32,15 @@ class Bootstrap {
   async build() {
     const s = this.s;
     s.config = new Config(this.root);
-    s.logger = new Logger(s.config.dataDir, s.config.get('LOG_NIVEL', 'info'));
+    s.kv = require('./db/KvClient').fromConfig(s.config);
+    if (s.config.serverless && !s.kv) throw new Error('Base de dados remota em falta: ligue o Upstash Redis (Vercel KV) e defina KV_REST_API_URL e KV_REST_API_TOKEN');
+    s.logger = new Logger(s.config.dataDir, s.config.get('LOG_NIVEL', 'info'), s.config.serverless);
     s.vault = new Vault(s.config.masterKey());
     s.bus = new EventBus();
     s.hub = new RealtimeHub();
-    s.db = new Database(s.config, s.vault, s.logger).register(models);
+    s.db = new Database(s.config, s.vault, s.logger, s.kv);
+    await s.db.preload(models);
+    s.db.register(models);
     s.limiter = new RateLimiter();
     s.hasher = new PasswordHasher();
     s.authz = new Authorizer();
@@ -86,14 +90,20 @@ class Bootstrap {
     ];
   }
 
-  async start() {
+  assemble() {
     const s = this.s;
     s.worker = new Worker(s.queue, this.jobHandlers(), s.logger, 2);
     s.scheduler = new Scheduler(s);
     s.app = new Application({ config: s.config, logger: s.logger, limiter: s.limiter, sessions: s.sessions, headers: new SecurityHeaders(s.config), views: s.views, i18n: s.translations });
     s.app.pageData = (ctx, meta) => s.pages.build(ctx, meta);
-    const controllers = ['Public', 'Auth', 'Content', 'Chat', 'Realtime', 'Seo', 'Admin', 'Newsroom', 'AiAdmin', 'Source', 'NewsletterAdmin', 'MediaAdmin', 'AnalyticsAdmin'];
+    const controllers = ['Public', 'Auth', 'Content', 'Chat', 'Realtime', 'Seo', 'Admin', 'Newsroom', 'AiAdmin', 'Source', 'NewsletterAdmin', 'MediaAdmin', 'AnalyticsAdmin', 'Cron'];
     s.app.mount(controllers.map((name) => new (require('./controllers/' + name + 'Controller'))(s)));
+    return s.app;
+  }
+
+  async start() {
+    const s = this.s;
+    this.assemble();
     s.worker.start();
     s.scheduler.start();
     const info = await s.app.listen();

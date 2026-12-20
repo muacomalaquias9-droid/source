@@ -11,6 +11,8 @@ class Collection {
     this.docs = new Map();
     this.uniques = new Map();
     this.indexes = new Map();
+    this.changes = new Map();
+    this.rev = 0;
     for (const [field, def] of Object.entries(schema.fields)) {
       if (def.unique) this.uniques.set(field, new Map());
       if (def.index) this.indexes.set(field, new Map());
@@ -71,6 +73,7 @@ class Collection {
     this.checkUnique(doc, null);
     this.docs.set(doc.id, doc);
     this.link(doc);
+    this.changes.set(doc.id, ++this.rev);
     this.onDirty(this);
     return structuredClone(doc);
   }
@@ -84,6 +87,7 @@ class Collection {
     this.unlink(current);
     this.docs.set(id, next);
     this.link(next);
+    this.changes.set(id, ++this.rev);
     this.onDirty(this);
     return structuredClone(next);
   }
@@ -93,6 +97,7 @@ class Collection {
     if (!current) return false;
     this.unlink(current);
     this.docs.delete(id);
+    this.changes.set(id, ++this.rev);
     this.onDirty(this);
     return true;
   }
@@ -207,7 +212,40 @@ class Collection {
     return [...this.docs.values()];
   }
 
+  pending() {
+    return new Map(this.changes);
+  }
+
+  settle(sent) {
+    for (const [id, rev] of sent) if (this.changes.get(id) === rev) this.changes.delete(id);
+  }
+
+  rebase(remoteDocs, log) {
+    const mine = this.docs;
+    this.docs = new Map();
+    for (const m of this.uniques.values()) m.clear();
+    for (const m of this.indexes.values()) m.clear();
+    for (const doc of remoteDocs) { this.docs.set(doc.id, doc); this.link(doc); }
+    for (const id of [...this.changes.keys()]) {
+      const local = mine.get(id);
+      const prev = this.docs.get(id);
+      if (!local) {
+        if (prev) { this.unlink(prev); this.docs.delete(id); }
+        continue;
+      }
+      try { this.checkUnique(local, id); } catch (e) {
+        this.changes.delete(id);
+        if (log) log('registo ' + id + ' descartado por conflito de valor unico em ' + this.name);
+        continue;
+      }
+      if (prev) this.unlink(prev);
+      this.docs.set(id, local);
+      this.link(local);
+    }
+  }
+
   clear() {
+    for (const id of this.docs.keys()) this.changes.set(id, ++this.rev);
     this.docs.clear();
     for (const m of this.uniques.values()) m.clear();
     for (const m of this.indexes.values()) m.clear();

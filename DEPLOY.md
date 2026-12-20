@@ -34,3 +34,14 @@ Use o `Dockerfile`, monte um disco persistente em `/dados` e defina as variaveis
 
 - Entre em `/admin` com `suporte@olho.ao` e mude a palavra-passe.
 - Faca copias: `node scripts/backup.js` (guarde tambem a `OLHO_CHAVE`; sem ela os dados nao abrem).
+
+## Vercel
+
+O OLHO corre na Vercel como uma unica funcao (`api/index.js`) com as rotas redireccionadas por `vercel.json`. Os ficheiros `.olho` nao persistem na Vercel, por isso a base de dados propria (mesmas colecoes, mesmo cofre AES-256-GCM) grava em Upstash Redis atraves da API REST, com controlo optimista de concorrencia.
+
+1. Em Storage / Marketplace, crie uma base Upstash Redis e ligue-a ao projeto. Isto define `KV_REST_API_URL` e `KV_REST_API_TOKEN` (ou `UPSTASH_REDIS_REST_URL` e `UPSTASH_REDIS_REST_TOKEN`).
+2. Defina `OLHO_CHAVE` (64 hex, `openssl rand -hex 32`), `SITE_URL`, `COOKIE_SECURE=1` e `CRON_SECRET` (texto longo aleatorio).
+3. Opcionais: `ADMIN_EMAIL`, `ADMIN_SENHA`, `GOOGLE_API_KEY`, `GOOGLE_CX`, SMTP_*, `UPLOAD_MAX_MB` (maximo efectivo 4), `DB_LAZY_MS`.
+4. Faca deploy. O cron diario chama `/api/cron/tick` com `Authorization: Bearer $CRON_SECRET`; em planos Pro pode aumentar a frequencia em `vercel.json`, ou usar um servico externo a chamar esse URL.
+
+Limites em ambiente serverless: sem tempo real (SSE desligado), limitador de pedidos por instancia, uploads ate 4 MB, copias de seguranca geridas pelo fornecedor do Redis, eventos de analitica gravados em lote (podem perder-se se a instancia for congelada).

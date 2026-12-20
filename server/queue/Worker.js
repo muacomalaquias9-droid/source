@@ -47,6 +47,18 @@ class Worker {
     }
   }
 
+  async drain(budgetMs) {
+    const until = Date.now() + budgetMs;
+    let done = 0;
+    while (Date.now() < until) {
+      const job = this.queue.claim(this.id);
+      if (!job) break;
+      await this.execute(job);
+      done++;
+    }
+    return done;
+  }
+
   status() {
     return { id: this.id, running: this.running, paused: this.paused, processed: this.processed, concurrency: this.concurrency };
   }

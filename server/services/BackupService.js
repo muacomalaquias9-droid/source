@@ -12,14 +12,17 @@ class BackupService {
     this.logger = logger;
     this.dir = path.join(config.dataDir, 'backups');
     this.indexFile = path.join(this.dir, 'historico.json');
-    fs.mkdirSync(this.dir, { recursive: true, mode: 0o700 });
+    this.managed = !!db.remote;
+    if (!this.managed) fs.mkdirSync(this.dir, { recursive: true, mode: 0o700 });
   }
 
   history() {
+    if (this.managed) return [];
     try { return JSON.parse(fs.readFileSync(this.indexFile, 'utf8')); } catch (e) { return []; }
   }
 
   saveHistory(list) {
+    if (this.managed) return;
     fs.writeFileSync(this.indexFile, JSON.stringify(list.slice(-200)), { mode: 0o600 });
   }
 
@@ -30,6 +33,7 @@ class BackupService {
   }
 
   run(origin) {
+    if (this.managed) throw new Error('as copias de seguranca da base de dados remota sao geridas pelo fornecedor (snapshots do Upstash/Vercel KV)');
     const stamp = new Date().toISOString().replace(/[:.]/g, '-');
     const folder = path.join(this.dir, stamp);
     const entry = { id: stamp, origin: origin || 'automatico', startedAt: new Date().toISOString(), status: 'falhou', files: 0, bytes: 0, checksum: '', verified: false, error: '' };
@@ -75,6 +79,7 @@ class BackupService {
   }
 
   due() {
+    if (this.managed) return false;
     if (!this.settings.get('backup.ativo', true)) return false;
     const last = this.history().filter((h) => h.status === 'ok').pop();
     const hour = this.settings.get('backup.horaUTC', 3);

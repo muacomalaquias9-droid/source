@@ -1,6 +1,5 @@
 'use strict';
-const fs = require('node:fs');
-const path = require('node:path');
+const BlobStore = require('../db/BlobStore');
 const BaseController = require('./BaseController');
 const Text = require('../core/Text');
 const Tokenizer = require('../ai/Tokenizer');
@@ -18,10 +17,9 @@ class ChatController extends BaseController {
     r.delete('/api/ia/conversa/:key', (ctx) => this.remove(ctx));
   }
 
-  get dir() {
-    const dir = path.join(this.s.config.dataDir, 'anexos');
-    fs.mkdirSync(dir, { recursive: true });
-    return dir;
+  get blobs() {
+    if (!this.store) this.store = BlobStore.create(this.s.config, this.s.kv, 'anexos');
+    return this.store;
   }
 
   newKey() {
@@ -54,24 +52,25 @@ class ChatController extends BaseController {
   async upload(ctx) {
     ctx.limit('ia-anexo', 24, 60000);
     const name = Text.clean(String(ctx.query.nome || 'ficheiro'), 120).replace(/[\\/]/g, '_') || 'ficheiro';
-    const buf = await ctx.readRaw(8 * 1024 * 1024);
+    const buf = await ctx.readRaw((this.s.config.serverless ? 4 : 8) * 1024 * 1024);
     if (!buf.length) throw new ValidationError({ message: 'ficheiro vazio' });
     const info = this.s.documents.read(name, buf);
     const row = this.s.db.attachments.insert({ userId: ctx.user ? ctx.user.id : '', name, kind: info.kind, mime: info.mime, bytes: buf.length, text: info.text });
     if (info.kind === 'imagem') {
       if (buf.length > 5 * 1024 * 1024) { this.s.db.attachments.remove(row.id); throw new ValidationError({ message: 'imagem demasiado grande (maximo 5 MB)' }); }
       const stored = this.s.vault.token(16).toLowerCase().replace(/[^a-z0-9]/g, 'x') + '.bin';
-      fs.writeFileSync(path.join(this.dir, stored), buf);
+      await this.blobs.put(stored, buf);
       this.s.db.attachments.update(row.id, { storedName: stored });
     }
     this.ok(ctx, { file: { id: row.id, name: row.name, kind: row.kind, bytes: row.bytes, words: info.text ? Text.words(info.text) : 0 } });
   }
 
-  file(ctx) {
+  async file(ctx) {
     const a = this.s.db.attachments.peek(ctx.params.id);
     if (!a || a.kind !== 'imagem' || !a.storedName) throw new AppError(404, 'nao_encontrado', 'Nao encontrado');
     if (a.userId && (!ctx.user || ctx.user.id !== a.userId)) throw new AppError(404, 'nao_encontrado', 'Nao encontrado');
-    const data = fs.readFileSync(path.join(this.dir, path.basename(a.storedName)));
+    const data = await this.blobs.get(a.storedName);
+    if (!data) throw new AppError(404, 'nao_encontrado', 'Nao encontrado');
     ctx.send(200, { 'Content-Type': a.mime, 'Cache-Control': 'private, max-age=3600', 'Content-Disposition': 'inline', 'X-Content-Type-Options': 'nosniff' }, data);
   }
 
@@ -160,11 +159,11 @@ class ChatController extends BaseController {
     this.ok(ctx, { title });
   }
 
-  remove(ctx) {
+  async remove(ctx) {
     const conv = this.access(ctx, ctx.params.key, true);
     const { db } = this.s;
     for (const a of db.attachments.find({ conversation: conv.key })) {
-      if (a.storedName) { try { fs.unlinkSync(path.join(this.dir, path.basename(a.storedName))); } catch (e) { /* ignorado */ } }
+      if (a.storedName) { try { await this.blobs.delete(a.storedName); } catch (e) { /* ignorado */ } }
       db.attachments.remove(a.id);
     }
     for (const m of db.chats.find({ conversation: conv.key })) db.chats.remove(m.id);

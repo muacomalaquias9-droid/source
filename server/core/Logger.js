@@ -3,9 +3,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 class Logger {
-  constructor(dir, level) {
+  constructor(dir, level, stdoutOnly) {
     this.dir = path.join(dir, 'logs');
-    fs.mkdirSync(this.dir, { recursive: true, mode: 0o700 });
+    this.stdoutOnly = !!stdoutOnly;
+    if (!this.stdoutOnly) fs.mkdirSync(this.dir, { recursive: true, mode: 0o700 });
     this.levels = { debug: 10, info: 20, aviso: 30, erro: 40 };
     this.min = this.levels[level] || this.levels.info;
   }
@@ -14,8 +15,8 @@ class Logger {
     if (this.levels[level] < this.min) return;
     const line = JSON.stringify({ t: new Date().toISOString(), n: level, c: scope, m: this.redact(String(message)), x: extra === undefined ? undefined : this.redact(JSON.stringify(extra)) });
     const day = new Date().toISOString().slice(0, 10);
-    fs.appendFile(path.join(this.dir, 'app-' + day + '.log'), line + '\n', () => {});
-    if (level !== 'debug') console.log(`[${level}] ${scope}: ${this.redact(String(message))}`);
+    if (!this.stdoutOnly) fs.appendFile(path.join(this.dir, 'app-' + day + '.log'), line + '\n', () => {});
+    if (level !== 'debug') console.log(this.stdoutOnly ? line : `[${level}] ${scope}: ${this.redact(String(message))}`);
   }
 
   redact(text) {
@@ -28,6 +29,7 @@ class Logger {
   error(scope, message, extra) { this.write('erro', scope, message, extra); }
 
   tail(lines) {
+    if (this.stdoutOnly) return [];
     const day = new Date().toISOString().slice(0, 10);
     const file = path.join(this.dir, 'app-' + day + '.log');
     if (!fs.existsSync(file)) return [];

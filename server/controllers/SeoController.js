@@ -22,12 +22,12 @@ class SeoController extends BaseController {
     ctx.send(200, { 'Content-Type': 'image/svg+xml; charset=utf-8', 'Cache-Control': 'public, max-age=86400' }, this.s.illustrations.svg(m[1], m[2]));
   }
 
-  media(ctx) {
-    const file = this.s.media.file(ctx.params.file);
-    if (!file) throw new NotFoundError();
-    const ext = file.split('.').pop();
+  async media(ctx) {
+    const data = await this.s.media.read(ctx.params.file);
+    if (!data) throw new NotFoundError();
+    const ext = ctx.params.file.split('.').pop();
     const types = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', mp4: 'video/mp4' };
-    ctx.send(200, { 'Content-Type': types[ext], 'Cache-Control': 'public, max-age=604800, immutable', 'Content-Security-Policy': "default-src 'none'; sandbox" }, fs.readFileSync(file));
+    ctx.send(200, { 'Content-Type': types[ext], 'Cache-Control': 'public, max-age=604800, immutable', 'Content-Security-Policy': "default-src 'none'; sandbox" }, data);
   }
 
   open(ctx) {

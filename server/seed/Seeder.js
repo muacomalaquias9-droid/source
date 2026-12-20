@@ -55,6 +55,7 @@ class Seeder {
 
   content() {
     const { db, config } = this.s;
+    if (config.serverless) return;
     const marker = path.join(config.dataDir, '.limpeza-demo');
     if (fs.existsSync(marker)) return;
     const author = db.users.byUnique('username', 'redacao');
