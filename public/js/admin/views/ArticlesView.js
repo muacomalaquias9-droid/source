@@ -18,7 +18,7 @@
         { label: 'Origem', render: (r) => r.origin === 'ia' ? this.pill('IA (rascunho)', 'in') : 'Humana' },
         { label: 'Seccao', key: 'category' }, { label: 'Autor', key: 'author' }, { label: 'Vistas', key: 'views' },
         { label: 'Atualizado', render: (r) => window.Dom.date(r.updatedAt) },
-        { label: '', render: (r) => r.status === 'publicado' ? h('a', { href: r.url, target: '_blank', rel: 'noopener', text: 'Ver' }) : '' }
+        { label: '', render: (r) => h('span', { class: 'bar' }, r.status === 'publicado' ? h('a', { href: r.url, target: '_blank', rel: 'noopener', text: 'Ver' }) : null, h('button', { class: 'linklike', type: 'button', onclick: async () => { if (!confirm('Remover "' + r.title + '"?')) return; await this.api.del('/api/admin/artigos/' + r.id); window.toast.ok('Removida'); this.refresh(); } }, 'Remover')) }
       ], list.items)));
       const p = this.pager(list.page, list.pages, (n) => { this.q.page = n; this.refresh(); });
       if (p) root.appendChild(p);

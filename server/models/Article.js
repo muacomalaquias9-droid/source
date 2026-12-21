@@ -3,7 +3,7 @@
 class Article {
   static collection = 'articles';
   static statuses = ['rascunho', 'revisao', 'aprovado', 'agendado', 'publicado', 'rejeitado', 'arquivado'];
-  static kinds = ['noticia', 'reportagem', 'entrevista', 'analise', 'opiniao', 'especializado', 'investigacao', 'pesquisa', 'explicador'];
+  static kinds = ['noticia', 'reportagem', 'entrevista', 'analise', 'opiniao', 'especializado', 'investigacao', 'pesquisa', 'explicador', 'video'];
   static scopes = ['angola', 'africa', 'internacional'];
   static fields = {
     publicId: { type: 'string', required: true, unique: true },
@@ -21,6 +21,7 @@ class Article {
     language: { type: 'string', max: 8, default: 'pt' },
     coverTheme: { type: 'string', max: 30, default: '' },
     coverMediaId: { type: 'string', default: '' },
+    videoUrl: { type: 'string', max: 300, default: '' },
     coverAlt: { type: 'string', max: 200, default: '' },
     seoTitle: { type: 'string', max: 70, default: '' },
     seoDescription: { type: 'string', max: 170, default: '' },

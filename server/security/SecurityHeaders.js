@@ -9,7 +9,7 @@ class SecurityHeaders {
       "style-src 'self'",
       "img-src 'self' data: blob:",
       "font-src 'self'",
-      "media-src 'self'",
+      "media-src 'self' https:",
       "connect-src 'self'",
       "frame-src https://www.youtube-nocookie.com https://player.vimeo.com",
       "frame-ancestors 'none'",

@@ -12,8 +12,7 @@
     </div>
     <button class="iabtn-new" type="button" data-act="new">{{icon mais}} {{t "ia.new"}}</button>
     <div class="iaside__list" data-list></div>
-    {{#if page.user}}{{else}}<a class="iaside__hint" href="/entrar?next=/ia">{{icon cadeado}} {{t "ia.login_hint"}}</a>{{/if}}
-    <a class="iaside__back" href="/app">{{icon seta}} {{page.siteName}}</a>
+    <a class="iaside__back" href="/">{{icon seta}} {{page.siteName}}</a>
   </aside>
   <div class="iascrim" data-act="close-side"></div>
   <section class="iamain" data-main>
@@ -21,17 +20,17 @@
       <button class="icon-btn" type="button" data-act="open-side" aria-label="{{t "ia.history"}}">{{icon menu}}</button>
       <div class="iatop__id"><span class="iatop__logo">{{icon olho}}</span><strong>O OLHO IA</strong><small><i class="dot"></i>{{t "ia.sub"}}</small></div>
       <button class="icon-btn" type="button" data-act="new" aria-label="{{t "ia.new"}}">{{icon editar}}</button>
-      {{#if page.user}}<a class="iatop__me" href="/conta" aria-label="{{t "nav.account"}}"><span class="avatar" data-bg="{{page.user.avatarColor}}">{{page.user.name}}</span></a>{{else}}<a class="icon-btn" href="/entrar?next=/ia" aria-label="{{t "nav.login"}}">{{icon utilizador}}</a>{{/if}}
+      
     </header>
     <div class="ialog" data-log>
       <div class="iaempty" data-empty>
-        <h1><span class="iaempty__hi">{{t "ia.hello"}}</span> <span class="iaempty__name" data-greet></span><br>{{t "ia.help"}}</h1>
+        <img class="iaempty__robo" src="/img/site/robo.png" alt="" width="120" height="156"><h1><span class="iaempty__hi">{{t "ia.hello"}}</span> <span class="iaempty__name" data-greet></span><br>{{t "ia.help"}}</h1>
         <div class="iabrand">{{icon olho}} <strong>O OLHO IA</strong></div>
         <div class="iacards">
-          <button class="iacard iacard--img iacard--big" type="button" data-ask="{{t "ia.s2"}}"><img src="/img/portal/verde-mesas.jpg" alt="" width="368" height="368"><span class="iacard__t">{{t "ia.s2"}}</span><span class="iacard__ico">{{icon escudo}}</span></button>
+          <button class="iacard iacard--img iacard--big" type="button" data-ask="{{t "ia.s2"}}"><img src="/img/site/mundo-linhas.jpg" alt="" width="368" height="368"><span class="iacard__t">{{t "ia.s2"}}</span><span class="iacard__ico">{{icon escudo}}</span></button>
           <button class="iacard" type="button" data-ask="{{t "ia.s1"}}"><span class="iacard__t">{{t "ia.s1"}}</span><span class="iacard__ico">{{icon grafico}}</span></button>
           <button class="iacard" type="button" data-ask="{{t "ia.s3"}}"><span class="iacard__t">{{t "ia.s3"}}</span><span class="iacard__ico">{{icon web}}</span></button>
-          <button class="iacard iacard--img" type="button" data-ask="{{t "ia.s4"}}"><img src="/img/portal/visor.jpg" alt="" width="368" height="207"><span class="iacard__t">{{t "ia.s4"}}</span><span class="iacard__ico">{{icon olho}}</span></button>
+          <button class="iacard iacard--img" type="button" data-ask="{{t "ia.s4"}}"><img src="/img/site/esfera-pontos.jpg" alt="" width="368" height="207"><span class="iacard__t">{{t "ia.s4"}}</span><span class="iacard__ico">{{icon olho}}</span></button>
         </div>
       </div>
     </div>

@@ -1,9 +1,8 @@
-<article class="card">
-  <a class="card__media" href="{{url}}" tabindex="-1" aria-hidden="true"><img src="{{cover}}" alt="" loading="lazy" width="640" height="400">{{#if category}}<span class="tag">{{category.name}}</span>{{/if}}</a>
-  <div class="card__body">
-    <div class="card__meta">{{#if category}}<a class="tag" href="{{category.url}}">{{category.name}}</a>{{/if}}{{#if breaking}}<span class="tag tag--hot">{{icon chama}}</span>{{/if}}</div>
-    <h3 class="card__title"><a href="{{url}}">{{title}}</a></h3>
-    {{#if summary}}<p class="card__sum">{{summary}}</p>{{/if}}
-    <div class="card__foot">{{#if author}}<span class="card__who"><span class="avatar" data-bg="{{author.avatarColor}}">{{author.name}}</span>{{author.name}}</span>{{/if}}<span>{{dateLabel}}</span><span>{{readingMinutes}} min</span>{{#if isIa}}<span class="badge">IA</span>{{/if}}</div>
+<article class="c {{#if big}}big{{/if}}">
+  <a class="c__img" href="{{url}}" tabindex="-1" aria-hidden="true"><img src="{{cover}}" alt="" loading="lazy" width="640" height="400" draggable="false">{{#if hasVideo}}<span class="c__play">{{icon play}}</span>{{/if}}{{#if category}}<span class="c__tag">{{category.name}}</span>{{/if}}</a>
+  <div class="c__b">
+    <h3 class="c__t"><a href="{{url}}">{{title}}</a></h3>
+    {{#if summary}}<p class="c__s">{{summary}}</p>{{/if}}
+    <p class="c__m">{{dateLabel}} · {{readingMinutes}} min</p>
   </div>
 </article>

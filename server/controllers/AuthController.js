@@ -8,14 +8,9 @@ class AuthController extends BaseController {
       const user = await this.s.auth.login(ctx, ctx.body);
       this.ok(ctx, { user: this.s.auth.serialize(user, true) });
     });
-    r.post('/api/auth/registar', async (ctx) => {
-      const user = await this.s.auth.register(ctx, ctx.body);
-      this.ok(ctx, { user: this.s.auth.serialize(user, true) }, 201);
-    });
     r.post('/api/auth/sair', (ctx) => { this.s.auth.logout(ctx); this.ok(ctx, {}); });
     r.get('/api/conta', this.user, (ctx) => this.ok(ctx, { user: this.s.auth.serialize(ctx.user, true), url: this.s.config.siteUrl + '/perfil=?' + ctx.user.publicId }));
     r.patch('/api/conta', this.user, (ctx) => { const u = this.s.auth.updateProfile(ctx, ctx.body); this.ok(ctx, { user: this.s.auth.serialize(u, true) }); });
-    r.post('/api/conta/senha', this.user, async (ctx) => { await this.s.auth.changePassword(ctx, ctx.body.current, ctx.body.next); this.ok(ctx, {}); });
     r.get('/api/conta/sessoes', this.user, (ctx) => this.ok(ctx, { sessions: this.s.auth.sessionList(ctx) }));
     r.delete('/api/conta/sessoes/:id', this.user, (ctx) => { this.s.auth.revoke(ctx, ctx.params.id); this.ok(ctx, {}); });
     r.get('/api/notificacoes', this.user, (ctx) => this.ok(ctx, { items: this.s.notifications.listFor(ctx.user), unread: this.s.notifications.unread(ctx.user) }));

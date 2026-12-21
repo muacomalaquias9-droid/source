@@ -4,9 +4,9 @@ class BackupJob {
   constructor(s) { this.s = s; this.type = 'backup.run'; }
 
   async run() {
-    const r = this.s.backups.run('automatico');
+    const r = await this.s.backups.run('automatico');
     if (r.status !== 'ok') throw new Error(r.error || 'backup falhou');
-    return { id: r.id, files: r.files };
+    return { id: r.id, files: r.files || r.records };
   }
 }
 

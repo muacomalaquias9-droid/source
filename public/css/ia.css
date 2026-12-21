@@ -104,3 +104,6 @@ html{height:100%}
 @media(min-width:861px){.iatop [data-act="open-side"]{display:none}}
 .iatop strong{white-space:nowrap}
 @media(max-width:860px){.iatop small{display:none}}
+
+.iaempty__robo{width:96px;height:auto;background:#e9ecf3;border-radius:22px;padding:8px 10px 0;justify-self:start}
+.iacard--img img{filter:brightness(.55)}

@@ -35,14 +35,14 @@ class SeoService {
   }
 
   sitemap() {
-    const urls = [{ loc: '/', freq: 'hourly' }, { loc: '/newsletter', freq: 'monthly' }, { loc: '/sobre', freq: 'yearly' }];
+    const urls = [{ loc: '/', freq: 'hourly' }, { loc: '/newsletter', freq: 'monthly' }, { loc: '/sobre', freq: 'yearly' }, { loc: '/videos', freq: 'daily' }, { loc: '/noticias', freq: 'daily' }, { loc: '/publicidade', freq: 'yearly' }, { loc: '/politica-editorial', freq: 'yearly' }, { loc: '/privacidade', freq: 'yearly' }, { loc: '/termos-de-uso', freq: 'yearly' }, { loc: '/cookies', freq: 'yearly' }, { loc: '/contacto', freq: 'yearly' }];
     for (const c of this.db.categories.find({ active: true })) urls.push({ loc: '/secao=?' + c.slug, freq: 'daily' });
     for (const a of this.db.articles.find({ status: 'publicado' }, { sort: '-publishedAt', limit: 5000 })) urls.push({ loc: '/pagina=?' + a.publicId, lastmod: (a.updatedAt || a.publishedAt).slice(0, 10), freq: 'weekly' });
     return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map((u) => '<url><loc>' + Text.escape(this.abs(u.loc)) + '</loc>' + (u.lastmod ? '<lastmod>' + u.lastmod + '</lastmod>' : '') + '<changefreq>' + u.freq + '</changefreq></url>').join('\n') + '\n</urlset>';
   }
 
   robots() {
-    return ['User-agent: *', 'Allow: /', 'Disallow: /admin', 'Disallow: /api/', 'Disallow: /conta', 'Disallow: /entrar', 'Disallow: /registar', 'Disallow: /t/', 'Sitemap: ' + this.abs('/sitemap.xml'), ''].join('\n');
+    return ['User-agent: *', 'Allow: /', 'Disallow: /admin', 'Disallow: /api/', 'Disallow: /entrar', 'Disallow: /ia', 'Disallow: /t/', 'Sitemap: ' + this.abs('/sitemap.xml'), ''].join('\n');
   }
 
   rss() {

@@ -20,7 +20,9 @@ class CronController extends BaseController {
     scheduler.last = {};
     scheduler.tick();
     const processed = await worker.drain(this.s.config.int('CRON_ORCAMENTO_MS', 40000));
-    this.ok(ctx, { processed });
+    let backup = '';
+    try { const b = await this.s.backups.ensureDaily(); backup = b ? b.status : 'em-dia'; } catch (e) { backup = 'falhou'; }
+    this.ok(ctx, { processed, backup });
   }
 }
 

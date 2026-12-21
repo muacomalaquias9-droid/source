@@ -1,41 +1,93 @@
 {{> head}}
 {{> header}}
-<div class="wrap grid">
-  <div class="col-main">
-    {{#if empty}}
-    <div class="empty">{{icon olho}}<p>{{t "home.empty"}}</p></div>
-    {{else}}
-    {{#if hero}}
-    <section class="hero">
-      <a class="hero__link" href="{{hero.url}}">
-        <img src="{{hero.cover}}" alt="{{hero.coverAlt}}" width="960" height="540">
-        <span class="hero__shade"></span>
-        <span class="hero__body">
-          <span class="card__meta">{{#if hero.category}}<span class="tag">{{hero.category.name}}</span>{{/if}}</span>
-          <h1 class="hero__title">{{hero.title}}</h1>
-          <span class="hero__meta"><span>{{hero.dateLabel}}</span><span>·</span><span>{{hero.readingMinutes}} min</span></span>
-        </span>
-      </a>
-    </section>
-    {{/if}}
-    <section class="block"><div class="block__head"><h2 class="block__t">{{t "home.by_section"}}</h2></div>
-      <div class="explore">{{#each page.categories}}<a class="orb" href="{{url}}"><img src="/ilustracao/{{theme}}-{{id}}.svg" alt="" width="76" height="76" loading="lazy"><span>{{name}}</span></a>{{/each}}</div></section>
-    {{#if picks}}
-    <section class="block"><div class="block__head"><h2 class="block__t">{{t "home.curated"}}</h2></div><div class="cards cards--2">{{#each picks}}{{> card}}{{/each}}</div></section>
-    {{/if}}
-    <section class="block" data-feed>
-      <div class="tabs" role="tablist">{{#each tabs}}<a class="tab {{#if active}}is-on{{/if}}" role="tab" href="/app?aba={{key}}">{{label}}</a>{{/each}}</div>
-      <div class="cards cards--list" data-feed-list>{{#each feed}}{{> card}}{{/each}}</div>
-      {{#if pagination.show}}<nav class="pager">{{#if pagination.hasPrev}}<a class="btn btn--ghost" href="{{pagination.prev}}">←</a>{{/if}}<span>{{pagination.page}} / {{pagination.pages}}</span>{{#if pagination.hasNext}}<a class="btn btn--ghost" href="{{pagination.next}}">→</a>{{/if}}</nav>{{/if}}
-    </section>
-    {{#each sections}}
-    <section class="block"><div class="block__head"><h2 class="block__t">{{name}}</h2><a class="block__more" href="{{url}}">{{t "common.read_more"}}</a></div><div class="cards cards--3">{{#each items}}{{> card}}{{/each}}</div></section>
-    {{/each}}
-    {{/if}}
+{{#if hasNews}}
+<section class="sec sec--tight"><div class="wrap">
+  <div class="lead">
+    <div class="lead__main">{{#each main}}{{> card}}{{/each}}</div>
+    <div class="lead__side">{{#each side}}{{> card}}{{/each}}</div>
+    <div class="lead__list"><div class="sh"><h2 class="sh__t">Últimas</h2></div>{{#each latest}}<div class="li"><span class="li__n">{{@number}}</span><div><a class="li__t" href="{{url}}">{{title}}</a><small>{{dateLabel}}</small></div></div>{{/each}}</div>
   </div>
-  <aside class="col-side">
-    {{#if mostRead}}<section class="panel"><h2 class="panel__t">{{icon chama}} {{t "home.most_read"}}</h2>{{#each mostRead}}{{> row}}{{/each}}</section>{{/if}}
-    <section class="panel panel--cta"><h2 class="panel__t">{{icon correio}} {{t "newsletter.title"}}</h2><p>{{t "newsletter.lead"}}</p><a class="btn" href="/newsletter">{{t "newsletter.submit"}}</a></section>
-  </aside>
-</div>
+</div></section>
+{{else}}
+<section class="hero0"><div class="wrap hero0__in">
+  <div class="hero0__txt">
+    <span class="kicker">Portal de notícias · Angola, África e mundo</span>
+    <h1>Descodificar o presente, antecipar o futuro.</h1>
+    <p class="lead0">Notícias, análises e reportagens em vídeo sobre segurança digital, inteligência artificial, direito, tecnologia, mineração, energia e geopolítica. Publicado e revisto pela redação.</p>
+    <div class="btnrow"><a class="btn" href="/ia">Perguntar ao O OLHO IA</a><a class="btn btn--ghost" href="/newsletter">Receber a newsletter</a></div>
+  </div>
+  <div class="hero0__art" aria-hidden="true"><span class="disc"></span><span class="disc2"></span><img class="city" src="/img/site/edificios.png" alt="" width="520" height="292"><img class="crowd" src="/img/site/multidao.png" alt="" width="640" height="186"></div>
+</div></section>
+{{/if}}
+
+{{#if hasNews}}{{else}}
+<section class="sec"><div class="wrap">
+  <div class="sh"><h2 class="sh__t">Últimas notícias</h2></div>
+  <div class="ghost"><div class="ghost__c"><i></i><b></b><b></b></div><div class="ghost__c"><i></i><b></b><b></b></div><div class="ghost__c"><i></i><b></b><b></b></div><div class="ghost__c"><i></i><b></b><b></b></div>
+    <p class="ghost__note">Ainda não há publicações. As notícias e os vídeos aparecem aqui assim que a administração os publicar.</p></div>
+</div></section>
+{{/if}}
+
+{{#each blocks}}
+<section class="sec sec--tight"><div class="wrap">
+  <div class="sh"><h2 class="sh__t">{{name}}</h2><a class="sh__more" href="{{url}}">Ver tudo</a></div>
+  <div class="cg cg--4">{{#each items}}{{> card}}{{/each}}</div>
+</div></section>
+{{/each}}
+
+{{#if hasVideos}}
+<section class="sec band band--dark"><div class="wrap">
+  <div class="sh"><h2 class="sh__t">Vídeos</h2><a class="sh__more" href="/videos">Ver todos</a></div>
+  <div class="cg cg--4">{{#each videos}}{{> card}}{{/each}}</div>
+</div></section>
+{{/if}}
+
+<section class="sec"><div class="wrap">
+  <div class="sh"><h2 class="sh__t">Secções</h2></div>
+  <div class="tiles">{{#each sections}}<a class="tile" href="{{url}}"><img src="{{img}}" alt="" loading="lazy" width="400" height="500" draggable="false"><span class="tile__b"><h3>{{name}}</h3><p>{{description}}</p></span></a>{{/each}}</div>
+</div></section>
+
+{{#if hasMostRead}}
+<section class="sec sec--tight"><div class="wrap"><div class="sh"><h2 class="sh__t">Mais lidas</h2></div>{{#each mostRead}}{{> row}}{{/each}}</div></section>
+{{/if}}
+
+<section class="sec band band--soft"><div class="wrap split">
+  <div>
+    <span class="kicker">Sobre o portal</span>
+    <h2>Um portal feito para quem quer perceber o que está a mudar.</h2>
+    <p>O OLHO reúne notícias, análise e vídeo num só sítio. Cada publicação é revista pela administração antes de sair e indica o grau de verificação da informação.</p>
+    <p>Sem registo, sem anúncios intrusivos e com respeito pela sua privacidade.</p>
+    <div class="stats"><div><b>{{stats.sections}}</b><span>secções editoriais</span></div><div><b>{{stats.languages}}</b><span>idiomas</span></div><div><b>100%</b><span>revisão humana</span></div></div>
+    <div class="btnrow"><a class="btn" href="/sobre">Conhecer o O OLHO</a><a class="btn btn--ghost" href="/politica-editorial">Política editorial</a></div>
+  </div>
+  <img class="fig" src="/img/site/pessoas.jpg" alt="Pessoas de todas as idades e origens" width="735" height="490" loading="lazy" draggable="false">
+</div></section>
+
+<section class="band band--map"><div class="wrap">
+  <span class="kicker">Cobertura</span>
+  <h2 class="mapt">Do bairro ao mundo</h2>
+  <div class="scopes">
+    <a href="/noticias?ambito=angola"><h3>Angola</h3><p>Política, economia, tecnologia e sociedade, com contexto local.</p></a>
+    <a href="/noticias?ambito=africa"><h3>África</h3><p>Mercados, recursos e inovação num continente em transformação.</p></a>
+    <a href="/noticias?ambito=internacional"><h3>Internacional</h3><p>Geopolítica e tecnologia explicadas sem ruído.</p></a>
+  </div>
+</div></section>
+
+<section class="sec band band--phones"><div class="wrap split">
+  <img class="fig" src="/img/site/telemoveis.jpg" alt="Jovens a ler notícias nos telemóveis" width="735" height="956" loading="lazy" draggable="false">
+  <div>
+    <span class="kicker kicker--l">Newsletter</span>
+    <h2>As notícias que importam, no seu e-mail.</h2>
+    <p>Uma edição quinzenal com o essencial. Cancela quando quiser.</p>
+    <form data-form="newsletter" novalidate>
+      <div class="nl"><input type="email" name="email" required maxlength="160" autocomplete="email" placeholder="O seu e-mail" aria-label="O seu e-mail"><button class="btn" type="submit">Subscrever</button></div>
+      <label class="consent"><input type="checkbox" name="consent" required><span>Aceito receber a newsletter e a <a href="/privacidade">política de privacidade</a>.</span></label>
+      <p class="err" data-error hidden></p><p class="ok" data-ok hidden>Quase pronto! Enviámos uma mensagem para confirmar a subscrição.</p>
+    </form>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <div class="iapromo"><div><h2>Pergunte ao O OLHO IA</h2><p>Um assistente gratuito que conversa, explica e pesquisa. Envie documentos e imagens e peça um resumo.</p></div><a class="btn btn--light" href="/ia">Abrir o chat</a></div>
+</div></section>
 {{> footer}}

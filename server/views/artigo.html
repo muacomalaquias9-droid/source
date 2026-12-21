@@ -1,35 +1,23 @@
 {{> head}}
 {{> header}}
-<div class="grid">
-<article class="article" data-article="{{a.publicId}}" data-lang="{{a.language}}">
-  <div class="progress" data-progress></div>
-  {{#if preview}}<div class="notice">Pré-visualização · estado: {{statusLabel}}</div>{{/if}}
-  <figure class="article__cover"><img src="{{a.cover}}" alt="{{a.coverAlt}}" width="960" height="540"></figure>
-  <div class="article__sheet">
-    <header class="article__head">
-      <div class="card__meta">{{#if a.category}}<a class="tag" href="{{a.category.url}}">{{a.category.name}}</a>{{/if}}<span class="tag tag--soft">{{a.scopeLabel}}</span><span class="tag tag--soft">{{a.kindLabel}}</span><span class="tag tag--ver tag--{{a.verification}}">{{a.verificationLabel}}</span></div>
-      <h1 class="article__title">{{a.title}}</h1>
-      {{#if a.subtitle}}<p class="article__sub">{{a.subtitle}}</p>{{/if}}
-    </header>
-    <div class="byline">
-      {{#if a.author}}<a href="{{a.author.url}}"><span class="avatar avatar--sm" data-bg="{{a.author.avatarColor}}">{{a.author.name}}</span></a>{{/if}}
-      <div>{{t "article.by"}} {{#if a.author}}<a href="{{a.author.url}}">{{a.author.name}}</a>{{/if}}<small>{{a.dateLabel}} · {{a.readingMinutes}} {{t "article.reading"}}</small></div>
-    </div>
-    {{#if a.isIa}}<p class="notice notice--ia">{{t "article.ai_note"}}</p>{{/if}}
-    <div class="prose" data-prose>{{{bodyHtml}}}</div>
-    {{#if sources}}<section class="sources"><h2>{{t "article.sources"}}</h2><ul>{{#each sources}}<li><a href="{{url}}" rel="noopener nofollow ugc" target="_blank">{{name}}</a> <small>{{host}}</small></li>{{/each}}</ul></section>{{/if}}
-    <section class="share"><h2>{{t "article.share"}}</h2><div class="share__row">{{#each share}}<a class="share__btn" href="{{url}}" target="_blank" rel="noopener" aria-label="{{name}}">{{#if icon == "facebook"}}{{icon facebook}}{{/if}}{{#if icon == "whatsapp"}}{{icon whatsapp}}{{/if}}{{#if icon == "linkedin"}}{{icon linkedin}}{{/if}}{{#if icon == "x"}}{{icon x}}{{/if}}</a>{{/each}}<button class="share__btn" type="button" data-copy aria-label="Copiar">{{icon ligacao}}</button></div></section>
+<article class="art" data-article="{{a.publicId}}" data-lang="{{a.language}}">
+  {{#if preview}}<p class="srcs">Pré-visualização · estado: {{statusLabel}}</p>{{/if}}
+  <nav class="crumbs" aria-label="Localização"><a href="/">Início</a>{{#if a.category}}<span>/</span><a href="{{a.category.url}}">{{a.category.name}}</a>{{/if}}</nav>
+  {{#if a.category}}<span class="art__tag">{{a.category.name}} · {{a.kindLabel}}</span>{{/if}}
+  <h1>{{a.title}}</h1>
+  {{#if a.subtitle}}<p class="art__sub">{{a.subtitle}}</p>{{/if}}
+  <div class="art__meta"><span>Por <b>{{#if a.author}}{{a.author.name}}{{else}}Redação{{/if}}</b></span><span>{{a.dateLabel}}</span><span>{{a.readingMinutes}} min de leitura</span><span class="verif">{{a.verificationLabel}}</span></div>
+  {{#if a.video}}
+  <div class="vbox" data-video="{{a.video.kind}}" data-src="{{a.video.src}}" data-title="{{a.title}}">
+    <div class="vgate"><span class="c__play">{{icon play}}</span><p>Este vídeo é carregado de uma plataforma externa, que pode definir cookies. Para o ver, autorize o conteúdo externo.</p><button class="btn btn--light" type="button" data-video-accept>Aceitar e ver o vídeo</button></div>
   </div>
-  <section class="comments" data-comments data-can="{{#if canComment}}1{{else}}0{{/if}}">
-    <div class="comments__head"><h2>{{t "article.comments"}} <span class="count" data-count></span></h2><div class="seg" data-sort><button type="button" class="is-on" data-order="recentes">{{t "home.latest"}}</button><button type="button" data-order="popular">{{t "home.tab.trending"}}</button></div></div>
-    {{#if canComment}}
-    <form class="composer" data-composer><textarea name="text" rows="2" maxlength="2000" placeholder="{{t "article.comment_placeholder"}}" required></textarea><ul class="mentions" data-mentions hidden></ul><div class="composer__bar"><div class="composer__tools"><button class="composer__tool" type="button" data-at aria-label="@">@</button></div><button class="btn btn--sm" type="submit">{{t "article.comment_send"}}</button></div></form>
-    {{else}}<p class="hint"><a href="/entrar?next={{a.url}}">{{t "article.login_to_comment"}}</a></p>{{/if}}
-    <div class="thread" data-thread><p class="hint">{{t "common.loading"}}</p></div>
-  </section>
+  {{else}}
+  <figure class="art__fig"><img src="{{a.cover}}" alt="{{a.coverAlt}}" width="960" height="540" draggable="false"></figure>
+  {{/if}}
+  {{#if a.isIa}}<p class="srcs">{{t "article.ai_note"}}</p>{{/if}}
+  <div class="prose">{{{bodyHtml}}}</div>
+  {{#if sources}}<section class="srcs"><h2>Fontes</h2><ul>{{#each sources}}<li><a href="{{url}}" rel="noopener nofollow" target="_blank">{{name}}</a> <small>{{host}}</small></li>{{/each}}</ul></section>{{/if}}
+  <div class="shares"><b>Partilhar</b>{{#each share}}<a href="{{url}}" target="_blank" rel="noopener" aria-label="{{name}}">{{#if icon == "facebook"}}{{icon facebook}}{{/if}}{{#if icon == "x"}}{{icon x}}{{/if}}{{#if icon == "whatsapp"}}{{icon whatsapp}}{{/if}}{{#if icon == "linkedin"}}{{icon linkedin}}{{/if}}</a>{{/each}}<button type="button" data-act="copy" aria-label="Copiar ligação">{{icon ligacao}}</button></div>
 </article>
-<aside class="col-side">
-  {{#if related}}<section class="panel"><h2 class="panel__t">{{t "article.related"}}</h2><div class="cards cards--list">{{#each related}}{{> card}}{{/each}}</div></section>{{/if}}
-</aside>
-</div>
+{{#if related}}<section class="rel"><div class="wrap"><div class="sh"><h2 class="sh__t">Leia também</h2></div><div class="cg cg--3">{{#each related}}{{> card}}{{/each}}</div></div></section>{{/if}}
 {{> footer}}

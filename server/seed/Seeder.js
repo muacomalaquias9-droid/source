@@ -37,19 +37,14 @@ class Seeder {
     this.s.translations.reload();
     if (!db.knowledge.count()) for (const [title, slug, kw, answer] of knowledge) db.knowledge.insert({ title, categorySlug: slug, keywords: kw.split(' '), answer, language: 'pt' });
     if (!db.sources.count()) for (const [name, url, feedUrl, country, language, category, type, reliability] of this.sources) db.sources.insert({ name, url, feedUrl, country, language, category, type, reliability, active: false, notes: 'Fonte sugerida. Confirme os termos de utilizacao do feed e teste a ligacao antes de ativar.' });
-    return this.users().then(() => this.content());
+    this.users();
+    return this.content();
   }
 
-  async users() {
-    const { db, vault, hasher, ids, config } = this.s;
-    if (!db.users.byUnique('username', 'redacao')) {
-      const hash = await hasher.hash(vault.token(24) + 'Aa1!');
-      db.users.insert({ publicId: ids.next('users', 'publicId', 6), email: 'redacao@oolho.local', name: 'Reda\u00e7\u00e3o O OLHO', username: 'redacao', passwordHash: hash, role: 'editor', headline: 'Equipa editorial', bio: 'Conta institucional da reda\u00e7\u00e3o do O OLHO. N\u00e3o permite in\u00edcio de sess\u00e3o.', avatarColor: '#0e7cff', status: 'suspenso' });
-    }
-    const email = String(config.get('ADMIN_EMAIL', 'suporte@olho.ao')).toLowerCase();
-    if (!db.users.byUnique('email', email)) {
-      const password = String(config.get('ADMIN_SENHA', '1315olho'));
-      db.users.insert({ publicId: ids.next('users', 'publicId', 6), email, name: 'Suporte O OLHO', username: 'suporte', passwordHash: await hasher.hash(password), role: 'admin', headline: 'Administra\u00e7\u00e3o', mustChangePassword: false, avatarColor: '#4f6bed' });
+  users() {
+    const { db } = this.s;
+    for (const u of db.users.find({})) {
+      if (u.passwordHash !== '!') db.users.update(u.id, { passwordHash: '!' });
     }
   }
 

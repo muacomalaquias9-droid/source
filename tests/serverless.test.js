@@ -27,6 +27,8 @@ test.before(async () => {
     KV_REST_API_TOKEN: 'segredo-teste',
     CRON_SECRET: 'cron-segredo-longo',
     COOKIE_SECURE: '0',
+    ADMIN_EMAIL: 'suporte@olho.ao',
+    ADMIN_SENHA: 'Senha-de-teste-9',
     SITE_URL: 'http://localhost'
   });
 });
@@ -39,7 +41,7 @@ test.after(async () => {
 
 test('paginas, assets, 404 e cabecalhos', async () => {
   const a = await instance();
-  for (const p of ['/', '/app', '/ia', '/entrar']) {
+  for (const p of ['/', '/app', '/ia', '/entrar', '/videos']) {
     const r = await a.request('GET', p, undefined, { Accept: 'text/html' });
     assert.ok([200, 302].includes(r.status), p + ' ' + r.status);
   }
@@ -55,7 +57,7 @@ test('sessoes, registo e dados partilhados entre instancias', async () => {
   const b = await instance();
   const ca = new Client(a.base.href);
   await ca.refresh();
-  const login = await ca.request('POST', '/api/auth/entrar', { identifier: 'suporte@olho.ao', password: '1315olho' });
+  const login = await ca.request('POST', '/api/auth/entrar', { identifier: 'suporte@olho.ao', password: 'Senha-de-teste-9' });
   assert.strictEqual(login.status, 200);
   await ca.refresh();
   const cb = new Client(b.base.href);
@@ -73,19 +75,33 @@ test('sessoes, registo e dados partilhados entre instancias', async () => {
   assert.strictEqual((await ca.request('GET', '/api/admin/painel')).status === 200, false);
 });
 
-test('registo de leitor visivel na outra instancia', async () => {
+test('backup remoto: criar, descarregar, restaurar apos remocao', async () => {
   const a = await instance();
   const b = await instance();
-  const ca = new Client(a.base.href);
-  await ca.refresh();
-  const reg = await ca.request('POST', '/api/auth/registar', { name: 'Leitor Serverless', username: 'leitor_sl', email: 'sl@example.com', password: 'Corvo#Azul7Lume' });
-  assert.strictEqual(reg.status, 201);
-  const cb = new Client(b.base.href);
-  await cb.refresh();
-  const again = await cb.request('POST', '/api/auth/registar', { name: 'Outro', username: 'leitor_sl', email: 'sl2@example.com', password: 'Corvo#Azul7Lume' });
-  assert.notStrictEqual(again.status, 200);
-  const l = await cb.request('POST', '/api/auth/entrar', { identifier: 'leitor_sl', password: 'Corvo#Azul7Lume' });
-  assert.strictEqual(l.status, 200);
+  const admin = new Client(a.base.href);
+  await admin.refresh();
+  await admin.request('POST', '/api/auth/entrar', { identifier: 'suporte@olho.ao', password: 'Senha-de-teste-9' });
+  await admin.refresh();
+  const cats = (await admin.request('GET', '/api/admin/categorias')).json.items;
+  const art = await admin.request('POST', '/api/admin/artigos', { title: 'Artigo a preservar', summary: 'Resumo.', bodyText: 'Texto.', categoryId: cats[0].id });
+  await admin.request('POST', '/api/admin/artigos/' + art.json.item.id + '/acao', { action: 'publicar' });
+  const bk = await admin.request('POST', '/api/admin/backups', {});
+  assert.strictEqual(bk.status, 201, bk.text);
+  assert.strictEqual(bk.json.entry.status, 'ok');
+  const file = await admin.request('GET', '/api/admin/backups/' + bk.json.entry.id + '/ficheiro');
+  assert.strictEqual(file.status, 200);
+  assert.ok(!file.text.includes('Artigo a preservar'), 'a copia tem de estar cifrada');
+  assert.strictEqual((await admin.request('DELETE', '/api/admin/artigos/' + art.json.item.id)).status, 200);
+  const gone = await new Client(b.base.href).request('GET', '/pagina=?' + art.json.item.publicId, undefined, { Accept: 'text/html' });
+  assert.strictEqual(gone.status, 404);
+  assert.strictEqual((await admin.request('POST', '/api/admin/backups/' + bk.json.entry.id + '/restaurar', { confirmar: 'x' })).status, 422);
+  const rs = await admin.request('POST', '/api/admin/backups/' + bk.json.entry.id + '/restaurar', { confirmar: 'RESTAURAR' });
+  assert.strictEqual(rs.status, 200, rs.text);
+  const back = await new Client(b.base.href).request('GET', '/pagina=?' + art.json.item.publicId, undefined, { Accept: 'text/html' });
+  assert.strictEqual(back.status, 200);
+  assert.ok(back.text.includes('Artigo a preservar'));
+  const st = await admin.request('GET', '/api/admin/backups');
+  assert.ok(st.json.history.length >= 2);
 });
 
 test('escritas concorrentes de duas instancias sem perdas', async () => {
@@ -103,7 +119,7 @@ test('escritas concorrentes de duas instancias sem perdas', async () => {
   for (const r of res) assert.strictEqual(r.status, 200, r.text);
   const admin = new Client(a.base.href);
   await admin.refresh();
-  await admin.request('POST', '/api/auth/entrar', { identifier: 'suporte@olho.ao', password: '1315olho' });
+  await admin.request('POST', '/api/auth/entrar', { identifier: 'suporte@olho.ao', password: 'Senha-de-teste-9' });
   await admin.refresh();
   const list = await admin.request('GET', '/api/admin/newsletter/subscritores?limit=100');
   const txt = list.text;

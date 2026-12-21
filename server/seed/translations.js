@@ -63,6 +63,7 @@ const rows = [
   ['scope.africa', '\u00c1frica', 'Africa', '\u00c1frica', 'Afrique', 'Afrika', '\u975e\u6d32', '\u0623\u0641\u0631\u064a\u0642\u064a\u0627'],
   ['scope.internacional', 'Internacional', 'International', 'Internacional', 'International', 'International', '\u56fd\u9645', '\u062f\u0648\u0644\u064a'],
   ['kind.noticia', 'Not\u00edcia', 'News', 'Noticia', 'Actualit\u00e9', 'Nachricht', '\u65b0\u95fb', '\u062e\u0628\u0631'],
+  ['kind.video', 'V\u00eddeo', 'Video', 'V\u00eddeo', 'Vid\u00e9o', 'Video', '\u89c6\u9891', '\u0641\u064a\u062f\u064a\u0648'],
   ['kind.reportagem', 'Reportagem', 'Report', 'Reportaje', 'Reportage', 'Reportage', '\u62a5\u9053', '\u062a\u062d\u0642\u064a\u0642 \u0635\u062d\u0641\u064a'],
   ['kind.entrevista', 'Entrevista', 'Interview', 'Entrevista', 'Entretien', 'Interview', '\u4e13\u8bbf', '\u0645\u0642\u0627\u0628\u0644\u0629'],
   ['kind.analise', 'An\u00e1lise', 'Analysis', 'An\u00e1lisis', 'Analyse', 'Analyse', '\u5206\u6790', '\u062a\u062d\u0644\u064a\u0644'],

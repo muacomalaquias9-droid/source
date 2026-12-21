@@ -7,20 +7,26 @@ const pages = require('../seed/pages');
 
 class PublicController extends BaseController {
   register(r) {
-    r.get('/', (ctx) => this.landing(ctx));
-    r.get('/app', (ctx) => this.home(ctx));
+    r.get('/', (ctx) => this.home(ctx));
+    r.get('/app', (ctx) => ctx.redirect('/'));
     r.get('/pagina=', (ctx) => this.article(ctx));
     r.get('/secao=', (ctx) => this.section(ctx));
-    r.get('/perfil=', (ctx) => this.profile(ctx));
+    r.get('/noticias', (ctx) => this.scopeList(ctx));
+    r.get('/videos', (ctx) => this.videos(ctx));
     r.get('/pesquisa', (ctx) => this.search(ctx));
     r.get('/ia', (ctx) => this.render(ctx, 'ia', {}, { title: 'O OLHO IA', noindex: true }));
-    r.get('/entrar', (ctx) => (ctx.user ? ctx.redirect('/conta') : this.render(ctx, 'entrar', {}, { title: this.s.translations.t(ctx.lang, 'nav.login'), noindex: true })));
-    r.get('/registar', (ctx) => (ctx.user ? ctx.redirect('/conta') : this.render(ctx, 'registar', {}, { title: this.s.translations.t(ctx.lang, 'nav.register'), noindex: true })));
-    r.get('/conta', (ctx) => this.account(ctx));
+    r.get('/entrar', (ctx) => (ctx.user ? ctx.redirect('/admin') : this.render(ctx, 'entrar', {}, { title: 'Área reservada', noindex: true })));
+    r.get('/conta', (ctx) => ctx.redirect(ctx.user ? '/admin' : '/entrar'));
     r.get('/newsletter', (ctx) => this.newsletter(ctx));
     r.get('/newsletter/confirmar', (ctx) => this.confirm(ctx));
     r.get('/newsletter/cancelar', (ctx) => this.unsubscribe(ctx));
+    r.get('/publicidade', (ctx) => this.render(ctx, 'publicidade', { contact: this.contact() }, { title: 'Publicidade', description: 'Anuncie no O OLHO: formatos, alcance e como falar com a nossa equipa comercial.' }));
+    r.get('/mapa-do-site', (ctx) => this.sitemapPage(ctx));
     for (const slug of Object.keys(pages)) r.get('/' + slug, (ctx) => this.text(ctx, slug));
+  }
+
+  contact() {
+    return this.s.config.get('CONTACT_EMAIL', '') || this.s.config.get('ADMIN_EMAIL', '');
   }
 
   decorateAll(list, lang) {
@@ -30,32 +36,42 @@ class PublicController extends BaseController {
   home(ctx) {
     const { articles, translations } = this.s;
     const lang = ctx.lang;
-    const tab = ['mais-lidas', 'angola'].includes(ctx.query.aba) ? ctx.query.aba : 'para-si';
-    const opts = tab === 'mais-lidas' ? { sort: '-views,-publishedAt', limit: 10 } : tab === 'angola' ? { scope: 'angola', limit: 10 } : { limit: 10 };
-    const feed = articles.publicList({ ...opts, page: this.page(ctx) }, lang);
-    const all = articles.publicList({ limit: 40 }, lang).items;
-    const hero = all.find((a) => a.featured) || all[0] || null;
-    const picks = all.filter((a) => hero && a.id !== hero.id).slice(0, 2);
-    const mostRead = articles.publicList({ sort: '-views,-publishedAt', limit: 5 }, lang).items.filter((a) => a.views > 0);
-    const sections = this.s.categories.list(lang).map((c) => ({ ...c, items: this.decorateAll(articles.publicList({ categoryId: c.id, limit: 3 }, lang).items, lang) })).filter((c) => c.items.length);
-    const tabs = [['para-si', 'home.tab.foryou'], ['mais-lidas', 'home.tab.trending'], ['angola', 'home.tab.angola']].map(([key, label]) => ({ key, label: translations.t(lang, label), active: key === tab }));
-    this.render(ctx, 'inicio', { hero: hero && this.s.pages.decorate(hero, lang), picks: this.decorateAll(picks, lang), feed: this.decorateAll(feed.items, lang), pagination: this.pager(feed, ctx, '/app?aba=' + tab), mostRead: this.decorateAll(mostRead, lang), sections, tabs, empty: !all.length }, { path: '/app', title: translations.t(lang, 'nav.home') });
+    const all = this.decorateAll(articles.publicList({ limit: 40 }, lang).items, lang);
+    const ordered = all.filter((a) => a.featured).concat(all.filter((a) => !a.featured));
+    const main = ordered.slice(0, 1);
+    const side = ordered.slice(1, 3);
+    const latest = all.filter((a) => !main.concat(side).some((x) => x.id === a.id)).slice(0, 6);
+    const mostRead = this.decorateAll(articles.publicList({ sort: '-views,-publishedAt', limit: 5 }, lang).items.filter((a) => a.views > 0), lang);
+    const cats = this.s.categories.list(lang);
+    const photos = ['verde-telemovel', 'roxo-portatil', 'verde-ondas', 'azul-redacao', 'redes-sociais', 'verde-chao', 'visor', 'verde-mesas'];
+    const sections = cats.map((c, i) => ({ ...c, img: '/img/portal/' + photos[i % photos.length] + '.jpg', items: this.decorateAll(articles.publicList({ categoryId: c.id, limit: 4 }, lang).items, lang) }));
+    const blocks = sections.filter((c) => c.items.length);
+    const videos = this.decorateAll(articles.publicList({ video: true, limit: 4 }, lang).items, lang);
+    const stats = { sections: cats.length, languages: translations.languages().length, articles: this.s.db.articles.count({ status: 'publicado' }), videos: this.s.db.articles.count((a) => a.status === 'publicado' && !!a.videoUrl) };
+    this.render(ctx, 'inicio', { hasNews: all.length > 0, main, side, latest, mostRead, sections, blocks, videos, hasVideos: videos.length > 0, hasMostRead: mostRead.length > 0, stats }, { path: '/', title: this.s.settings.get('site.nome', 'O OLHO') + ' | ' + this.s.settings.get('site.slogan', ''), description: this.s.settings.get('site.descricao', '') });
   }
 
-  landing(ctx) {
-    const { articles, translations } = this.s;
-    const lang = ctx.lang;
-    const all = this.decorateAll(articles.publicList({ limit: 14 }, lang).items, lang);
-    const ordered = all.filter((a) => a.featured).concat(all.filter((a) => !a.featured));
-    const mosaic = ordered.slice(0, 5);
-    const picks = ordered.slice(5, 9);
-    const spotlight = ordered.slice(0, 4);
-    const photos = ['verde-telemovel', 'roxo-portatil', 'verde-ondas', 'azul-redacao', 'redes-sociais', 'verde-chao', 'visor'];
-    const cats = this.s.categories.list(lang);
-    const sections = cats.map((c, i) => ({ name: c.name, url: c.url, description: c.description, img: '/img/portal/' + photos[i % photos.length] + '.jpg' }));
-    const stats = { sections: cats.length, languages: translations.languages().length, articles: this.s.db.articles.count({ status: 'publicado' }), knowledge: this.s.db.knowledge.count({ active: true }) };
-    const m = (i) => (mosaic[i] ? [mosaic[i]] : []);
-    this.render(ctx, 'landing', { empty: !all.length, big: m(0), r1: m(1), r2: m(2), s1: m(3), s2: m(4), hasMosaic: mosaic.length > 0, mosaicCount: mosaic.length, pickMain: picks.slice(0, 1), pickList: picks.slice(1), spotlight, sections, hasPicks: picks.length > 0, hasSpotlight: spotlight.length > 0, stats }, { path: '/', title: this.s.settings.get('site.nome', 'O OLHO') + ' | ' + this.s.settings.get('site.slogan', ''), layout: 'landing' });
+  listPage(ctx, heading, description, result, base, filters, path) {
+    this.render(ctx, 'seccao', { cat: { name: heading, description }, items: this.decorateAll(result.items, ctx.lang), filters, pagination: this.pager(result, ctx, base) }, { title: heading, description, path });
+  }
+
+  scopeList(ctx) {
+    const scope = ['angola', 'africa', 'internacional'].includes(ctx.query.ambito) ? ctx.query.ambito : '';
+    const names = { angola: 'Angola', africa: 'África', internacional: 'Internacional' };
+    const result = this.s.articles.publicList({ scope, page: this.page(ctx), limit: 12 }, ctx.lang);
+    const filters = [['', 'Todas'], ['angola', 'Angola'], ['africa', 'África'], ['internacional', 'Internacional']].map(([v, label]) => ({ label, url: '/noticias' + (v ? '?ambito=' + v : ''), active: v === scope }));
+    this.listPage(ctx, scope ? 'Notícias: ' + names[scope] : 'Todas as notícias', 'As publicações mais recentes do O OLHO.', result, '/noticias' + (scope ? '?ambito=' + scope : ''), filters, '/noticias');
+  }
+
+  videos(ctx) {
+    const result = this.s.articles.publicList({ video: true, page: this.page(ctx), limit: 12 }, ctx.lang);
+    this.listPage(ctx, 'Vídeos', 'Reportagens e entrevistas em vídeo publicadas pela redação.', result, '/videos', [], '/videos');
+  }
+
+  sitemapPage(ctx) {
+    const cats = this.s.categories.list(ctx.lang).map((c) => '<li><a href="' + c.url + '">' + Text.escape(c.name) + '</a></li>').join('');
+    const fixed = Object.entries(pages).map(([slug, p]) => '<li><a href="/' + slug + '">' + Text.escape(p.title) + '</a></li>').join('');
+    this.render(ctx, 'texto', { heading: 'Mapa do site', content: '<h2>Secções</h2><ul><li><a href="/">Início</a></li>' + cats + '<li><a href="/videos">Vídeos</a></li><li><a href="/noticias">Todas as notícias</a></li><li><a href="/ia">O OLHO IA</a></li><li><a href="/newsletter">Newsletter</a></li><li><a href="/publicidade">Publicidade</a></li></ul><h2>Informação</h2><ul>' + fixed + '</ul>' }, { title: 'Mapa do site' });
   }
 
   pager(result, ctx, base) {
@@ -75,7 +91,7 @@ class PublicController extends BaseController {
     const related = this.decorateAll(articles.related(a, lang, 3), lang);
     const share = seo.shareLinks(p).map((l) => ({ ...l }));
     const cover = a.coverMediaId ? p.cover : '/img/og-padrao.png';
-    this.render(ctx, 'artigo', { a: p, bodyHtml, related, share, preview: a.status !== 'publicado', statusLabel: a.status, sources: (p.sources || []).map((s) => ({ ...s, host: (() => { try { return new URL(s.url).host; } catch (e) { return s.url; } })() })), canComment: !!ctx.user }, { title: a.seoTitle || p.title, description: a.seoDescription || p.summary || p.subtitle, image: cover, canonical: a.canonical || '/pagina=?' + a.publicId, type: 'article', published: a.publishedAt, modified: a.updatedAt, jsonld: seo.articleLd(a, p), noindex: a.status !== 'publicado' });
+    this.render(ctx, 'artigo', { a: p, bodyHtml, related, share, preview: a.status !== 'publicado', statusLabel: a.status, sources: (p.sources || []).map((s) => ({ ...s, host: (() => { try { return new URL(s.url).host; } catch (e) { return s.url; } })() })), canComment: false }, { title: a.seoTitle || p.title, description: a.seoDescription || p.summary || p.subtitle, image: cover, canonical: a.canonical || '/pagina=?' + a.publicId, type: 'article', published: a.publishedAt, modified: a.updatedAt, jsonld: seo.articleLd(a, p), noindex: a.status !== 'publicado' });
   }
 
   section(ctx) {
@@ -91,13 +107,6 @@ class PublicController extends BaseController {
     this.render(ctx, 'seccao', { cat, items: this.decorateAll(result.items, ctx.lang), filters, pagination: this.pager(result, ctx, qs(scope ? 'ambito=' + scope : '')) }, { title: cat.name, description: cat.description, path: '/secao=?' + cat.slug });
   }
 
-  profile(ctx) {
-    const p = this.s.users.publicProfile(this.key(ctx).replace(/\D/g, ''), ctx.user);
-    if (!p) throw new NotFoundError();
-    const articles = this.decorateAll(p.articles.map((a) => this.s.articles.card(a, ctx.lang)), ctx.lang);
-    this.render(ctx, 'perfil', { p: { ...p, initial: p.name.slice(0, 1).toUpperCase(), sinceLabel: Text.formatDate(p.since, ctx.lang), url: '/perfil=?' + p.publicId, roleLabel: p.role === 'leitor' ? '' : p.role }, articles }, { title: p.name, description: p.headline || p.bio, type: 'profile', noindex: !p.articles.length });
-  }
-
   search(ctx) {
     const q = Text.clean(ctx.query.q, 120);
     let items = [];
@@ -107,11 +116,6 @@ class PublicController extends BaseController {
       this.s.analytics.record(ctx, { type: 'pesquisa', term: q, path: '/pesquisa', results: items.length });
     }
     this.render(ctx, 'pesquisa', { q, items: this.decorateAll(items, ctx.lang), searched: q.length >= 2, count: items.length }, { title: q ? this.s.translations.t(ctx.lang, 'search.results') + ': ' + q : this.s.translations.t(ctx.lang, 'nav.search'), noindex: true });
-  }
-
-  account(ctx) {
-    if (!ctx.user) return ctx.redirect('/entrar');
-    return this.render(ctx, 'conta', { themes: ['auto', 'escuro', 'claro'].map((t) => ({ key: t, label: this.s.translations.t(ctx.lang, t === 'auto' ? 'theme.auto' : t === 'escuro' ? 'theme.dark' : 'theme.light') })) }, { title: this.s.translations.t(ctx.lang, 'account.title'), noindex: true });
   }
 
   newsletter(ctx) {
@@ -131,7 +135,7 @@ class PublicController extends BaseController {
 
   text(ctx, slug) {
     const page = pages[slug];
-    this.render(ctx, 'texto', { heading: page.title, content: page.html }, { title: page.title, description: page.description });
+    this.render(ctx, 'texto', { heading: page.title, lead: page.description, content: page.html.split('{{CONTACT}}').join(Text.escape(this.contact() || 'indisponivel')) }, { title: page.title, description: page.description });
   }
 }
 

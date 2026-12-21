@@ -244,6 +244,15 @@ class Collection {
     }
   }
 
+  replace(docs) {
+    for (const id of this.docs.keys()) this.changes.set(id, ++this.rev);
+    this.docs = new Map();
+    for (const m of this.uniques.values()) m.clear();
+    for (const m of this.indexes.values()) m.clear();
+    for (const doc of docs) { this.docs.set(doc.id, doc); this.link(doc); this.changes.set(doc.id, ++this.rev); }
+    this.onDirty(this);
+  }
+
   clear() {
     for (const id of this.docs.keys()) this.changes.set(id, ++this.rev);
     this.docs.clear();

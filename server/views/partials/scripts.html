@@ -1,4 +1,4 @@
 <div class="toasts" data-toasts aria-live="polite"></div>
-<script src="/b/site.js?v={{page.version}}" defer></script>
+<script src="/b/{{#if page.layout == "chat"}}site{{else}}portal{{/if}}.js?v={{page.version}}" defer></script>
 </body>
 </html>

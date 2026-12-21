@@ -3,6 +3,7 @@ const { NotFoundError, ForbiddenError, ValidationError } = require('../core/Erro
 const Text = require('../core/Text');
 const ContentFormatter = require('../core/ContentFormatter');
 const Article = require('../models/Article');
+const VideoLink = require('../core/VideoLink');
 
 class ArticleService {
   constructor(deps) {
@@ -24,6 +25,7 @@ class ArticleService {
     if (input.language !== undefined && /^[a-z]{2}$/.test(input.language)) set('language', input.language);
     if (input.coverTheme !== undefined) set('coverTheme', Text.clean(input.coverTheme, 30));
     if (input.coverMediaId !== undefined) set('coverMediaId', /^[a-f0-9]{16}$/.test(input.coverMediaId) && this.db.media.peek(input.coverMediaId) ? input.coverMediaId : '');
+    if (input.videoUrl !== undefined) { const v = String(input.videoUrl || '').trim(); const parsed = v ? VideoLink.parse(v) : null; if (v && !parsed) errors.videoUrl = 'use uma ligacao https do YouTube, Vimeo ou um ficheiro mp4/webm'; else set('videoUrl', parsed ? parsed.url : ''); }
     if (input.coverAlt !== undefined) set('coverAlt', Text.clean(input.coverAlt, 200));
     if (input.seoTitle !== undefined) set('seoTitle', Text.clean(input.seoTitle, 70));
     if (input.seoDescription !== undefined) set('seoDescription', Text.clean(input.seoDescription, 170));
@@ -106,7 +108,7 @@ class ArticleService {
         patch = { status: 'agendado', scheduledAt: when.toISOString() };
         break;
       }
-      case 'publicar': if (!can('artigos.publicar') || !['aprovado', 'agendado'].includes(a.status)) fail(); patch = { status: 'publicado', publishedAt: new Date().toISOString(), scheduledAt: '' }; break;
+      case 'publicar': if (!can('artigos.publicar') || !(['aprovado', 'agendado'].includes(a.status) || (ctx.user && ctx.user.role === 'admin' && ['rascunho', 'revisao'].includes(a.status)))) fail(); patch = { status: 'publicado', publishedAt: new Date().toISOString(), scheduledAt: '' }; break;
       case 'arquivar': if (!can('artigos.publicar') || !['publicado', 'rejeitado', 'rascunho'].includes(a.status)) fail(); patch = { status: 'arquivado' }; break;
       case 'restaurar': if (!can('artigos.publicar') || a.status !== 'arquivado') fail(); patch = { status: 'rascunho' }; break;
       default: throw new ValidationError({ action: 'acao desconhecida' });
@@ -143,7 +145,6 @@ class ArticleService {
   remove(ctx, id) {
     const a = this.db.articles.get(id);
     if (!a) throw new NotFoundError();
-    if (a.status === 'publicado') throw new ForbiddenError('Arquive o artigo antes de o remover');
     this.db.articles.remove(id);
     for (const r of this.db.revisions.find({ articleId: id })) this.db.revisions.remove(r.id);
     this.ia.unindex('a:' + id);
@@ -225,7 +226,8 @@ class ArticleService {
 
   coverUrl(a) {
     if (a.coverMediaId) { const m = this.db.media.peek(a.coverMediaId); if (m) return '/media/' + m.storedName; }
-    return '/ilustracao/' + (a.coverTheme || 'rede') + '-' + a.publicId + '.svg';
+    const fallback = ['verde-telemovel', 'roxo-portatil', 'verde-ondas', 'azul-redacao', 'redes-sociais', 'verde-chao', 'visor', 'verde-mesas', 'azul-claro-posts', 'direcoes'];
+    return '/img/portal/' + fallback[parseInt(this.vault.sha256(a.publicId).slice(0, 6), 16) % fallback.length] + '.jpg';
   }
 
   mediaResolver() {
@@ -238,7 +240,7 @@ class ArticleService {
     const cat = this.db.categories.peek(a.categoryId);
     const author = this.db.users.peek(a.authorId);
     const catView = cat ? this.categories.localize(cat, lang) : null;
-    return { id: a.id, publicId: a.publicId, url: '/pagina=?' + a.publicId, title: t.title, subtitle: t.subtitle, summary: t.summary, kind: a.kind, scope: a.scope, origin: a.origin, verification: a.verification, tags: a.tags, category: catView, author: author ? { name: author.name, url: '/perfil=?' + author.publicId, publicId: author.publicId, avatarColor: author.avatarColor, headline: author.headline } : null, publishedAt: a.publishedAt, updatedAt: a.updatedAt, readingMinutes: a.readingMinutes, cover: this.coverUrl(a), coverAlt: a.coverAlt || a.title, views: a.views, featured: a.featured, breaking: a.breaking, allowComments: a.allowComments, sources: a.sources, language: a.language, translated: !!(tr && tr.title), body: t.body };
+    return { id: a.id, publicId: a.publicId, url: '/pagina=?' + a.publicId, title: t.title, subtitle: t.subtitle, summary: t.summary, kind: a.kind, scope: a.scope, origin: a.origin, verification: a.verification, tags: a.tags, category: catView, author: author ? { name: author.name, url: '/perfil=?' + author.publicId, publicId: author.publicId, avatarColor: author.avatarColor, headline: author.headline } : null, publishedAt: a.publishedAt, updatedAt: a.updatedAt, readingMinutes: a.readingMinutes, cover: this.coverUrl(a), coverAlt: a.coverAlt || a.title, views: a.views, featured: a.featured, hasVideo: !!a.videoUrl, video: VideoLink.parse(a.videoUrl), breaking: a.breaking, allowComments: a.allowComments, sources: a.sources, language: a.language, translated: !!(tr && tr.title), body: t.body };
   }
 
   card(a, lang) {
@@ -248,7 +250,7 @@ class ArticleService {
   }
 
   publicList(opts, lang) {
-    const where = (a) => a.status === 'publicado' && (!opts.categoryId || a.categoryId === opts.categoryId) && (!opts.scope || a.scope === opts.scope) && (!opts.kind || a.kind === opts.kind) && (!opts.authorId || a.authorId === opts.authorId) && (!opts.tag || (a.tags || []).includes(opts.tag));
+    const where = (a) => a.status === 'publicado' && (!opts.categoryId || a.categoryId === opts.categoryId) && (!opts.scope || a.scope === opts.scope) && (!opts.kind || a.kind === opts.kind) && (!opts.authorId || a.authorId === opts.authorId) && (!opts.tag || (a.tags || []).includes(opts.tag)) && (!opts.video || !!a.videoUrl);
     const page = this.db.articles.page(where, { sort: opts.sort || '-publishedAt', page: opts.page || 1, limit: opts.limit || 12 });
     return { ...page, items: page.items.map((a) => this.card(a, lang)) };
   }

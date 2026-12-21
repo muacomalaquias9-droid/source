@@ -1,8 +1,9 @@
 {{> head}}
 {{> header}}
+<section class="phead"><div class="wrap"><h1>Pesquisa</h1>
+  <form class="nl" action="/pesquisa" method="get" role="search"><input type="search" name="q" value="{{q}}" placeholder="Pesquisar notícias e vídeos" maxlength="80" aria-label="Pesquisar"><button class="btn" type="submit">Pesquisar</button></form></div></section>
 <div class="wrap">
-  <header class="pagehead"><h1>{{t "search.results"}}</h1>
-    <form class="search search--big" action="/pesquisa" method="get"><span class="search__ico">{{icon pesquisa}}</span><input type="search" name="q" value="{{q}}" placeholder="{{t "search.placeholder"}}" maxlength="80"></form></header>
-  {{#if searched}}{{#if items}}<div class="cards cards--3">{{#each items}}{{> card}}{{/each}}</div>{{else}}<div class="empty">{{icon pesquisa}}<p>{{t "search.none"}}</p></div>{{/if}}{{/if}}
+  {{#if searched}}{{#if items}}<div class="cg cg--3">{{#each items}}{{> card}}{{/each}}</div>{{else}}<div class="empty"><p>Sem resultados para esta pesquisa.</p></div>{{/if}}{{/if}}
 </div>
+<div class="sec"></div>
 {{> footer}}

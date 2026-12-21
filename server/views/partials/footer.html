@@ -1,4 +1,31 @@
 </main>
-{{> bottomnav}}
-{{> chat}}
+<footer class="foot">
+  <div class="foot__sky" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="foot__in">
+      <div class="foot__brand"><a class="logo" href="/"><span>{{page.siteName}}</span></a><p>{{page.slogan}}. Notícias publicadas e verificadas pela redação, sobre Angola, África e o mundo.</p></div>
+      <div><h4>Secções</h4><ul>{{#each page.categories}}<li><a href="{{url}}">{{name}}</a></li>{{/each}}<li><a href="/videos">Vídeos</a></li></ul></div>
+      <div><h4>O portal</h4><ul><li><a href="/sobre">Sobre nós</a></li><li><a href="/politica-editorial">Política editorial</a></li><li><a href="/correcoes">Correções</a></li><li><a href="/publicidade">Publicidade</a></li><li><a href="/contacto">Contacto</a></li><li><a href="/ia">O OLHO IA</a></li><li><a href="/newsletter">Newsletter</a></li><li><a href="/rss.xml">RSS</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="/termos-de-uso">Termos de uso</a></li><li><a href="/privacidade">Privacidade</a></li><li><a href="/cookies">Cookies</a></li><li><a href="/direitos-de-autor">Direitos de autor</a></li><li><a href="/aviso-legal">Aviso legal</a></li><li><a href="/acessibilidade">Acessibilidade</a></li><li><a href="/mapa-do-site">Mapa do site</a></li></ul></div>
+    </div>
+    <div class="foot__bar"><span>© {{page.year}} {{page.siteName}}. Todos os direitos reservados. Criado por Isaac Muaco.</span><span><button type="button" data-ck="open">Preferências de cookies</button> · <a href="/entrar" rel="nofollow">Área reservada</a></span></div>
+  </div>
+</footer>
+<div class="ck" data-ck-banner hidden role="dialog" aria-label="Cookies">
+  <div class="wrap ck__in">
+    <div><h2>A sua privacidade, em primeiro lugar</h2><p>Usamos cookies necessários para o site funcionar. Com a sua autorização, usamos ainda cookies de preferências, estatísticas anónimas e conteúdo externo (vídeos do YouTube e Vimeo). Pode alterar a escolha a qualquer momento. <a href="/cookies">Saiba mais</a></p></div>
+    <div class="ck__act"><button class="btn btn--ghost" type="button" data-ck="none">Só necessários</button><button class="btn btn--ghost" type="button" data-ck="open">Personalizar</button><button class="btn" type="button" data-ck="all">Aceitar todos</button></div>
+  </div>
+</div>
+<div class="ckm" data-ck-modal hidden>
+  <div class="ckm__box" role="dialog" aria-modal="true" aria-label="Preferências de cookies">
+    <h2>Preferências de cookies</h2>
+    <p>Escolha que categorias autoriza. Os cookies necessários não podem ser desativados porque mantêm o site seguro e funcional.</p>
+    <div class="ckrow"><div><h3>Necessários</h3><p>Segurança do pedido, sessão da área reservada e a guarda desta escolha. Sempre ativos.</p></div><label class="sw"><input type="checkbox" checked disabled><i></i></label></div>
+    <div class="ckrow"><div><h3>Preferências</h3><p>Lembram o idioma e o tema que escolher.</p></div><label class="sw"><input type="checkbox" name="prefs"><i></i></label></div>
+    <div class="ckrow"><div><h3>Estatísticas anónimas</h3><p>Contam visitas e leituras sem o identificar nem o seguir entre dias.</p></div><label class="sw"><input type="checkbox" name="stats"><i></i></label></div>
+    <div class="ckrow"><div><h3>Conteúdo externo</h3><p>Permite carregar vídeos do YouTube e do Vimeo, que podem definir os seus próprios cookies.</p></div><label class="sw"><input type="checkbox" name="media"><i></i></label></div>
+    <div class="ckm__act"><button class="btn btn--ghost" type="button" data-ck="close">Fechar</button><button class="btn btn--ghost" type="button" data-ck="none">Rejeitar opcionais</button><button class="btn" type="button" data-ck="save">Guardar escolha</button></div>
+  </div>
+</div>
 {{> scripts}}

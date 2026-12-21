@@ -5,6 +5,7 @@ const Text = require('../core/Text');
 class AuthService {
   constructor(deps) {
     Object.assign(this, deps);
+    this.root = deps;
     this.colors = ['#0e7cff', '#12b5a6', '#f2a516', '#e5484d', '#7c5cff', '#2fa84f', '#d6409f'];
   }
 
@@ -37,33 +38,51 @@ class AuthService {
     return this.db.users.insert({ ...base, passwordHash, role: role || 'leitor', publicId: this.ids.next('users', 'publicId', 6), avatarColor: color, passwordChangedAt: new Date().toISOString(), ...(extra || {}) });
   }
 
-  async register(ctx, input) {
-    if (!this.settings.get('registo.aberto', true)) throw new ForbiddenError('O registo publico esta temporariamente fechado');
-    ctx.limit('registo', 6, 3600000);
-    const user = await this.create(input, 'leitor', { language: ctx.lang });
-    this.sessions.create(ctx, user);
-    this.audit.record({ ...ctx, user }, 'conta.registo', user.id);
+  register() {
+    throw new ForbiddenError('O registo publico nao existe: apenas o administrador acede ao painel');
+  }
+
+  adminCredentials() {
+    const email = String(this.config.get('ADMIN_EMAIL', '')).trim().toLowerCase();
+    const password = String(this.config.get('ADMIN_SENHA', ''));
+    return email && password ? { email, password } : null;
+  }
+
+  ensureAdmin(email) {
+    let user = this.db.users.byUnique('email', email);
+    if (!user) {
+      user = this.db.users.insert({ publicId: this.ids.next('users', 'publicId', 6), email, name: 'Administrador', username: 'admin', passwordHash: '!', role: 'admin', headline: 'Administra\u00e7\u00e3o', avatarColor: '#0b2a4a' });
+    } else if (user.role !== 'admin' || user.status !== 'ativo' || user.passwordHash !== '!') {
+      user = this.db.users.update(user.id, { role: 'admin', status: 'ativo', passwordHash: '!' });
+    }
     return user;
   }
 
   async login(ctx, input) {
     ctx.limit('login', 12, 600000);
+    const cred = this.adminCredentials();
+    if (!cred) throw new ForbiddenError('Acesso administrativo nao configurado: defina ADMIN_EMAIL e ADMIN_SENHA nas variaveis de ambiente');
     const identifier = Text.clean(input.identifier, 160).toLowerCase();
-    const user = identifier.includes('@') ? this.db.users.byUnique('email', identifier) : this.db.users.byUnique('username', identifier);
-    if (!user) { await this.hasher.dummy(); this.audit.record(ctx, 'login.falha', identifier.slice(0, 40), {}, 'aviso'); throw new UnauthorizedError('Credenciais invalidas'); }
-    if (user.lockedUntil && new Date(user.lockedUntil) > new Date()) throw new ForbiddenError('Conta temporariamente bloqueada por tentativas falhadas. Tente mais tarde.');
-    const ok = await this.hasher.verify(input.password, user.passwordHash);
-    if (!ok) {
-      const failed = user.failedLogins + 1;
-      this.db.users.update(user.id, { failedLogins: failed, lockedUntil: failed >= 5 ? new Date(Date.now() + 15 * 60000).toISOString() : '' });
-      this.audit.record({ ...ctx, user }, 'login.falha', user.id, { tentativas: failed }, failed >= 5 ? 'critico' : 'aviso');
+    const idOk = this.vault.safeEqual(this.vault.sha256(identifier), this.vault.sha256(cred.email));
+    const passOk = this.vault.safeEqual(this.vault.sha256(String(input.password || '')), this.vault.sha256(cred.password));
+    const known = this.db.users.byUnique('email', cred.email);
+    if (known && known.lockedUntil && new Date(known.lockedUntil) > new Date()) throw new ForbiddenError('Acesso temporariamente bloqueado por tentativas falhadas. Tente mais tarde.');
+    if (!(idOk && passOk)) {
+      if (idOk && known) {
+        const failed = known.failedLogins + 1;
+        this.db.users.update(known.id, { failedLogins: failed, lockedUntil: failed >= 5 ? new Date(Date.now() + 15 * 60000).toISOString() : '' });
+        this.audit.record({ ...ctx, user: known }, 'login.falha', known.id, { tentativas: failed }, failed >= 5 ? 'critico' : 'aviso');
+      } else {
+        this.audit.record(ctx, 'login.falha', identifier.slice(0, 40), {}, 'aviso');
+      }
       throw new UnauthorizedError('Credenciais invalidas');
     }
-    if (user.status !== 'ativo') throw new ForbiddenError('Conta suspensa');
+    const user = this.ensureAdmin(cred.email);
     this.db.users.update(user.id, { failedLogins: 0, lockedUntil: '', lastLoginAt: new Date().toISOString() });
     this.sessions.destroy(ctx);
     this.sessions.create(ctx, user);
     this.audit.record({ ...ctx, user }, 'login.sucesso', user.id);
+    try { if (this.root.backups) await this.root.backups.ensureDaily(); } catch (e) { this.logger.error('backup', e.message); }
     return this.db.users.get(user.id);
   }
 

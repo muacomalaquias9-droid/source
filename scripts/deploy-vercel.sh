@@ -24,6 +24,15 @@ have OLHO_CHAVE || setenv OLHO_CHAVE "$(openssl rand -hex 32)"
 have CRON_SECRET || setenv CRON_SECRET "$(openssl rand -hex 24)"
 have COOKIE_SECURE || setenv COOKIE_SECURE "1"
 
+if ! have ADMIN_EMAIL; then
+  read -r -p "Email do administrador: " AE
+  setenv ADMIN_EMAIL "$AE"
+fi
+if ! have ADMIN_SENHA; then
+  read -r -s -p "Palavra-passe do administrador (minimo 12 caracteres recomendado): " AS; echo
+  setenv ADMIN_SENHA "$AS"
+fi
+
 if ! have KV_REST_API_URL && ! have UPSTASH_REDIS_REST_URL; then
   echo
   echo "Falta a base de dados. No painel da Vercel: projeto > Storage > Create Database > Upstash for Redis > Connect Project."

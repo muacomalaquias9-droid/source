@@ -32,8 +32,33 @@ class AdminController extends BaseController {
 
     r.get('/api/admin/auditoria', this.need('auditoria.ver'), (ctx) => this.ok(ctx, { items: s.audit.recent(Math.min(parseInt(ctx.query.limit, 10) || 100, 300), ctx.query.nivel ? { level: ctx.query.nivel } : undefined) }));
 
-    r.get('/api/admin/backups', this.need('backups.gerir'), (ctx) => this.ok(ctx, s.backups.status()));
-    r.post('/api/admin/backups', this.need('backups.gerir'), (ctx) => { const job = s.queue.enqueue('backup.run', { origin: 'manual' }); s.audit.record(ctx, 'backup.pedir', job.id); this.ok(ctx, { job: job.id }, 202); });
+    r.get('/api/admin/backups', this.need('backups.gerir'), async (ctx) => this.ok(ctx, await s.backups.status()));
+    r.post('/api/admin/backups', this.need('backups.gerir'), async (ctx) => {
+      if (s.backups.managed) { const entry = await s.backups.run('manual'); s.audit.record(ctx, 'backup.criar', entry.id); this.ok(ctx, { entry }, 201); return; }
+      const job = s.queue.enqueue('backup.run', { origin: 'manual' }); s.audit.record(ctx, 'backup.pedir', job.id); this.ok(ctx, { job: job.id }, 202);
+    });
+    r.get('/api/admin/backups/:id/ficheiro', this.need('backups.gerir'), async (ctx) => {
+      const buf = s.backups.managed ? await s.backups.download(ctx.params.id) : null;
+      if (!buf) throw new NotFoundError();
+      s.audit.record(ctx, 'backup.descarregar', ctx.params.id, {}, 'aviso');
+      ctx.send(200, { 'Content-Type': 'application/octet-stream', 'Content-Disposition': 'attachment; filename="olho-' + ctx.params.id + '.bak"', 'Cache-Control': 'no-store' }, buf);
+    });
+    r.post('/api/admin/backups/:id/restaurar', this.need('backups.gerir'), async (ctx) => {
+      if (!s.backups.managed) throw new ValidationError({ backup: 'restauro disponivel apenas com base de dados remota' });
+      if (ctx.body.confirmar !== 'RESTAURAR') throw new ValidationError({ confirmar: 'escreva RESTAURAR para confirmar' });
+      const result = await s.backups.restoreFrom(ctx.params.id);
+      s.audit.record(ctx, 'backup.restaurar', ctx.params.id, result, 'critico');
+      this.ok(ctx, { result });
+    });
+    r.post('/api/admin/backups/importar', this.need('backups.gerir'), async (ctx) => {
+      if (!s.backups.managed) throw new ValidationError({ backup: 'importacao disponivel apenas com base de dados remota' });
+      const buf = await ctx.readRaw(4 * 1024 * 1024);
+      if (!buf.length) throw new ValidationError({ ficheiro: 'envie o ficheiro .bak' });
+      const result = await s.backups.restore(buf);
+      s.audit.record(ctx, 'backup.importar', '', result, 'critico');
+      this.ok(ctx, { result });
+    });
+    r.delete('/api/admin/backups/:id', this.need('backups.gerir'), async (ctx) => { if (s.backups.managed) await s.backups.removeBackup(ctx.params.id); s.audit.record(ctx, 'backup.remover', ctx.params.id, {}, 'aviso'); this.ok(ctx, {}); });
     r.post('/api/admin/backups/verificar', this.need('backups.gerir'), (ctx) => this.ok(ctx, { result: s.backups.verify(String(ctx.body.folder || '')) }));
   }
 

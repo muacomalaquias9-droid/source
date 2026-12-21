@@ -6,9 +6,9 @@ Portal editorial com inteligencia propria, base de dados propria e zero dependen
 
     node server/index.js        # ou ./iniciar.sh  /  iniciar.bat
 
-Na primeira execucao e criada a conta de administracao `suporte@olho.ao` (palavra-passe inicial `1315olho`, ou os valores de `ADMIN_EMAIL` e `ADMIN_SENHA`). Mude-a logo no primeiro acesso. Painel: `/admin`.
+O acesso de administracao vem apenas das variaveis de ambiente `ADMIN_EMAIL` e `ADMIN_SENHA` (nao ha palavra-passe na base de dados). Painel: `/admin`.
 
-A pagina `/` e a landing page (com rodape); a aplicacao esta em `/app`. Nao ha artigos de demonstracao: so a administracao publica. Para ficar online veja `DEPLOY.md`.
+A pagina `/` e o portal de noticias. Nao ha artigos de demonstracao: so a administracao publica. Para ficar online veja `DEPLOY.md`.
 
 Recuperar acesso: `node scripts/reset-admin.js`. Copia manual: `node scripts/backup.js`. Testes: `npm test`.
 
@@ -22,7 +22,9 @@ Recuperar acesso: `node scripts/reset-admin.js`. Copia manual: `node scripts/bac
 | COOKIE_SECURE | `1` atras de HTTPS |
 | CONFIAR_PROXY | `1` se estiver atras de proxy (Nginx/Caddy) |
 | OLHO_CHAVE | Chave mestra (cifra da base). Se vazia, e gerada em `data/.chave` |
-| ADMIN_EMAIL | E-mail da conta admin inicial |
+| ADMIN_EMAIL | E-mail do administrador (obrigatorio) |
+| ADMIN_SENHA | Palavra-passe do administrador (obrigatoria) |
+| CONTACT_EMAIL | E-mail de contacto nas paginas legais |
 
 **Guarde a chave mestra e os backups**: sem ela a base de dados cifrada nao pode ser lida.
 

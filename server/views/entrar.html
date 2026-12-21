@@ -1,24 +1,25 @@
 {{> head}}
-<body class="authpage" data-layout="auth" data-path="/entrar">
-{{> splash}}
-<div class="authgrid">
-  <aside class="authart">
-    <a class="authart__logo" href="/"><img src="/logo.svg" alt="{{page.siteName}}" width="150" height="38"></a>
-    <img class="authart__img" src="/ilustracao/ciber-entrar.svg" alt="" width="640" height="640">
-    <div class="authart__card glass"><strong>{{page.slogan}}</strong><span>Notícias, análise e uma IA que responde com base no que a redação publica.</span></div>
+<body class="p login-page" data-path="/entrar">
+<div class="login">
+  <aside class="login__art">
+    <a class="logo" href="/"><span>{{page.siteName}}</span></a>
+    <img class="contour" src="/img/site/contornos.png" alt="" width="562" height="1000" draggable="false">
+    <img class="fly" src="/img/site/voo.jpg" alt="" width="736" height="552" draggable="false">
+    <p>Área reservada à administração: publicar notícias e vídeos, gerir cópias de segurança e acompanhar o portal.</p>
   </aside>
-  <section class="authpane">
-    <a class="authback" href="/">{{icon seta}} {{t "erro.back_home"}}</a>
-    <form class="authform" data-form="login" novalidate>
-      <span class="authform__ico">{{icon olho}}</span>
-      <h1>{{t "auth.login_title"}}</h1>
-      <p class="authform__sub">{{t "auth.login_sub"}}</p>
-      <label class="field"><span class="field__ico">{{icon utilizador}}</span><input name="identifier" autocomplete="username" required maxlength="160" placeholder="{{t "auth.identifier"}}" aria-label="{{t "auth.identifier"}}"></label>
-      <label class="field"><span class="field__ico">{{icon cadeado}}</span><input name="password" type="password" autocomplete="current-password" required maxlength="200" placeholder="{{t "auth.password"}}" aria-label="{{t "auth.password"}}"><button class="field__eye" type="button" data-toggle-pass aria-label="Mostrar">{{icon olho}}</button></label>
-      <p class="form-error" data-error hidden></p>
-      <button class="btn btn--block" type="submit">{{t "nav.login"}}</button>
-      <p class="authform__alt">{{t "auth.no_account"}} <a href="/registar">{{t "nav.register"}}</a></p>
-    </form>
+  <section class="login__form">
+    <div class="login__box">
+      <a class="login__back" href="/">{{icon seta}} Voltar ao portal</a>
+      <span class="lock">{{icon cadeado}}</span>
+      <h1>Entrar</h1>
+      <p>Acesso restrito ao administrador.</p>
+      <form data-form="login" novalidate>
+        <label class="field"><span>E-mail</span><input name="identifier" type="email" autocomplete="username" required maxlength="160"></label>
+        <label class="field"><span>Palavra-passe</span><div class="pwd"><input name="password" type="password" autocomplete="current-password" required maxlength="200"><button type="button" data-eye aria-label="Mostrar palavra-passe">{{icon olho}}</button></div></label>
+        <p class="err" data-error hidden></p>
+        <button class="btn btn--block" type="submit">Entrar</button>
+      </form>
+    </div>
   </section>
 </div>
 {{> scripts}}

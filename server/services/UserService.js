@@ -19,7 +19,11 @@ class UserService {
     return { ...page, items: page.items.map((u) => this.adminView(u)) };
   }
 
-  async createStaff(ctx, input) {
+  async createStaff() {
+    throw new ForbiddenError('Apenas existe a conta de administrador, definida nas variaveis de ambiente');
+  }
+
+  async createStaffLegacy(ctx, input) {
     if (!User.roles.includes(input.role) || input.role === 'admin' && ctx.user.role !== 'admin') throw new ValidationError({ role: 'funcao invalida' });
     const user = await this.auth.create(input, input.role, { mustChangePassword: true });
     this.audit.record(ctx, 'utilizador.criar', user.id, { role: user.role });

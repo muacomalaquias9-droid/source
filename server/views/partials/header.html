@@ -1,49 +1,33 @@
-<body class="site" data-layout="app" data-path="{{page.path}}" data-logged="{{#if page.user}}1{{else}}0{{/if}}">
-{{> splash}}
-<a class="skip" href="#conteudo">{{t "common.read_more"}}</a>
-<header class="topbar">
-  <div class="topbar__in">
-    <button class="icon-btn only-mobile" type="button" data-action="menu" aria-label="Menu">{{icon menu}}</button>
-    <a class="brand" href="/app" aria-label="{{page.siteName}}"><img src="/logo.svg" alt="{{page.siteName}}" width="132" height="34"></a>
-    <form class="search" action="/pesquisa" method="get" role="search" data-suggest>
-      <span class="search__ico">{{icon pesquisa}}</span>
-      <input type="search" name="q" placeholder="{{t "search.placeholder"}}" autocomplete="off" maxlength="80" aria-label="{{t "nav.search"}}">
-      <ul class="search__list" hidden></ul>
-    </form>
-    <div class="topbar__tools">
-      <div class="menu-wrap">
-        <button class="icon-btn" type="button" data-action="lang" aria-label="{{t "common.language"}}">{{icon globo}}</button>
-        <ul class="menu" data-menu="lang" hidden>
-          {{#each page.languages}}<li><button type="button" class="menu__item" data-lang="{{code}}">{{name}}</button></li>{{/each}}
-        </ul>
-      </div>
-      <button class="icon-btn" type="button" data-action="theme" aria-label="Tema">{{icon lua}}</button>
-      {{#if page.user}}
-      <div class="menu-wrap">
-        <button class="icon-btn" type="button" data-action="notifications" aria-label="Notificações">{{icon sino}}<span class="dot" data-unread hidden></span></button>
-        <div class="menu menu--wide" data-menu="notifications" hidden><div class="menu__head">Notificações</div><ul class="notes" data-notes></ul></div>
-      </div>
-      <a class="avatar" href="/conta" data-bg="{{page.user.avatarColor}}" aria-label="{{t "nav.account"}}">{{page.user.name}}</a>
-      {{else}}
-      <a class="btn btn--ghost" href="/entrar">{{t "nav.login"}}</a>
-      <a class="btn only-wide" href="/registar">{{t "nav.register"}}</a>
-      {{/if}}
-    </div>
+<body class="p" data-path="{{page.path}}">
+<a class="skip" href="#conteudo">Saltar para o conteúdo</a>
+<div class="topline"><div class="wrap topline__in">
+  <div class="topline__l"><span>{{page.todayLabel}}</span><span class="hid">Luanda, Angola</span></div>
+  <div class="topline__r no-m">
+    {{#each page.languages}}<button type="button" class="lang {{#if current}}on{{/if}}" data-lang="{{code}}" aria-label="{{name}}">{{code}}</button>{{/each}}
+    <a href="/newsletter">Newsletter</a><a href="/publicidade">Publicidade</a><a href="/contacto">Contacto</a>
   </div>
-  <div class="chips-wrap"><nav class="chips glass" aria-label="{{t "nav.sections"}}" data-lens-nav>
-    <a class="chip {{#if page.path == "/app"}}is-on{{/if}}" href="/app">{{icon olho}}<span>{{t "nav.home"}}</span></a>
-    {{#each page.categories}}<a class="chip {{#if active}}is-on{{/if}}" href="{{url}}"><span>{{name}}</span></a>{{/each}}
-  </nav></div>
-</header>
+</div></div>
+<header class="mast"><div class="wrap mast__in">
+  <div class="mast__left"><button class="iconbtn only-m" type="button" data-act="menu" aria-label="Menu">{{icon menu}}</button><span class="no-m">{{page.slogan}}</span></div>
+  <a class="logo" href="/" aria-label="{{page.siteName}}"><span>{{page.siteName}}<small>Portal de notícias</small></span></a>
+  <div class="mast__tools"><button class="iconbtn" type="button" data-act="search" aria-label="Pesquisar">{{icon pesquisa}}</button></div>
+</div></header>
+<div class="searchbar" data-searchbar hidden><div class="wrap"><form action="/pesquisa" method="get" role="search"><input type="search" name="q" placeholder="Pesquisar notícias e vídeos" maxlength="80" aria-label="Pesquisar"><button class="btn" type="submit">Pesquisar</button></form></div></div>
+<nav class="nav" aria-label="Secções"><div class="wrap nav__in">
+  <a href="/" class="{{#if page.path == "/"}}on{{/if}}">Início</a>
+  {{#each page.categories}}<a href="{{url}}" class="{{#if active}}on{{/if}}">{{name}}</a>{{/each}}
+  <a href="/videos" class="{{#if page.path == "/videos"}}on{{/if}}">Vídeos</a>
+  <a class="nav__ia" href="/ia">O OLHO IA</a>
+</div></nav>
+{{#if page.ticker}}<div class="ticker"><div class="wrap ticker__in"><b>Última hora</b><a href="{{page.ticker.url}}">{{page.ticker.title}}</a></div></div>{{/if}}
 <aside class="drawer" data-drawer hidden>
   <div class="drawer__panel">
-    <div class="drawer__head"><img src="/logo.svg" alt="" width="110" height="28"><button class="icon-btn" type="button" data-action="menu" aria-label="Fechar">{{icon fechar}}</button></div>
-    <a class="drawer__link" href="/app">{{icon olho}} {{t "nav.home"}}</a>
-    {{#each page.categories}}<a class="drawer__link" href="{{url}}">{{name}}</a>{{/each}}
-    <a class="drawer__link" href="/newsletter">{{icon correio}} {{t "nav.newsletter"}}</a>
-    <a class="drawer__link" href="/">{{icon casa}} Landing</a>
-    <a class="drawer__link" href="/sobre">{{t "nav.about"}}</a>
-    {{#if page.isStaff}}<a class="drawer__link" href="/admin">{{icon escudo}} {{t "nav.admin"}}</a>{{/if}}
+    <div class="drawer__head"><strong>{{page.siteName}}</strong><button class="iconbtn" type="button" data-act="menu" aria-label="Fechar">{{icon fechar}}</button></div>
+    <a href="/">Início</a>
+    {{#each page.categories}}<a href="{{url}}">{{name}}</a>{{/each}}
+    <a href="/videos">Vídeos</a><a href="/ia">O OLHO IA</a><a href="/newsletter">Newsletter</a>
+    <a class="sub" href="/publicidade">Publicidade</a><a class="sub" href="/contacto">Contacto</a><a class="sub" href="/sobre">Sobre nós</a>
+    <div class="drawer__lang">{{#each page.languages}}<button type="button" class="lang {{#if current}}on{{/if}}" data-lang="{{code}}">{{name}}</button>{{/each}}</div>
   </div>
 </aside>
-<main id="conteudo" class="main">
+<main id="conteudo">

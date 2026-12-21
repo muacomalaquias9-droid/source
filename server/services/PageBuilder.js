@@ -15,6 +15,13 @@ class PageBuilder {
     return list.map((c) => this.decorate(c, lang));
   }
 
+  ticker(lang) {
+    const a = this.s.db.articles.find((x) => x.status === 'publicado' && x.breaking, { sort: '-publishedAt', limit: 1 })[0];
+    if (!a) return null;
+    const p = this.s.articles.card(a, lang);
+    return { title: p.title, url: p.url };
+  }
+
   build(ctx, meta, extra) {
     const { translations, categories, sessions, seo, settings, authz } = this.s;
     const lang = ctx.lang;
@@ -35,7 +42,9 @@ class PageBuilder {
       year: new Date().getFullYear(),
       path: ctx.path,
       version: (require('../core/StaticServer').current || {}).version || '0',
-      layout: ctx.path === '/' ? 'landing' : ctx.path === '/ia' ? 'chat' : ['/entrar', '/registar'].includes(ctx.path) ? 'auth' : 'app',
+      layout: ctx.path === '/ia' ? 'chat' : 'portal',
+      todayLabel: new Intl.DateTimeFormat(lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Luanda' }).format(new Date()),
+      ticker: this.ticker(lang),
       ...(extra || {})
     };
   }
