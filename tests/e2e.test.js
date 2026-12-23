@@ -33,7 +33,7 @@ const base = () => 'http://127.0.0.1:' + process.env.PORT;
 
 test('paginas publicas respondem com CSP estrita', async () => {
   const c = new Client(base());
-  for (const p of ['/', '/entrar', '/newsletter', '/sobre', '/videos', '/noticias', '/publicidade', '/privacidade', '/termos-de-uso', '/cookies', '/contacto', '/politica-editorial', '/mapa-do-site', '/sitemap.xml', '/robots.txt', '/rss.xml']) {
+  for (const p of ['/', '/newsletter', '/sobre', '/videos', '/noticias', '/publicidade', '/privacidade', '/termos-de-uso', '/cookies', '/contacto', '/politica-editorial', '/mapa-do-site', '/sitemap.xml', '/robots.txt', '/rss.xml']) {
     const r = await c.request('GET', p, undefined, { Accept: 'text/html' });
     assert.strictEqual(r.status, 200, p);
   }
@@ -126,4 +126,82 @@ test('video, remocao de publicacao e artigo com video', async () => {
   const del = await admin.request('DELETE', '/api/admin/artigos/' + id);
   assert.strictEqual(del.status, 200, del.text);
   assert.strictEqual((await admin.request('GET', '/pagina=?' + ok.json.item.publicId, undefined, { Accept: 'text/html' })).status, 404);
+});
+
+test('rota oculta, ficheiros do painel protegidos, equipa, blocos e pre-visualizacao', async () => {
+  const anon = new Client(base());
+  await anon.refresh();
+  for (const p of ['/admin', '/entrar', '/conta', '/js/admin/App.js', '/css/admin.css']) assert.strictEqual((await anon.request('GET', p, undefined, { Accept: 'text/html' })).status, 404, p);
+  const gate = await anon.request('GET', '/cordenacao', undefined, { Accept: 'text/html' });
+  assert.strictEqual(gate.status, 200);
+  assert.ok(gate.text.includes('data-form="login"') && !gate.text.includes('/js/admin/'));
+  assert.ok(!(await anon.request('GET', '/robots.txt')).text.includes('cordenacao'));
+
+  const admin = new Client(base());
+  await admin.refresh();
+  await admin.request('POST', '/api/auth/entrar', { identifier: adminId, password: adminPassword });
+  await admin.refresh();
+  assert.strictEqual((await admin.request('GET', '/js/admin/App.js')).status, 200);
+  assert.strictEqual((await admin.request('GET', '/cordenacao/equipa', undefined, { Accept: 'text/html' })).status, 200);
+
+  const weak = await admin.request('POST', '/api/admin/utilizadores', { email: 'mod@example.com', password: '123', role: 'moderador' });
+  assert.strictEqual(weak.status, 422);
+  const inv = await admin.request('POST', '/api/admin/utilizadores', { email: 'mod@example.com', name: 'Moderadora', password: 'Palavra-forte-2026!', role: 'moderador' });
+  assert.strictEqual(inv.status, 201, inv.text);
+
+  const mod = new Client(base());
+  await mod.refresh();
+  assert.strictEqual((await mod.request('POST', '/api/auth/entrar', { identifier: 'mod@example.com', password: 'errada' })).status, 401);
+  assert.strictEqual((await mod.request('POST', '/api/auth/entrar', { identifier: 'mod@example.com', password: 'Palavra-forte-2026!' })).status, 200);
+  await mod.refresh();
+  assert.strictEqual((await mod.request('GET', '/api/admin/backups')).status, 403);
+  assert.strictEqual((await mod.request('GET', '/api/admin/utilizadores')).status, 403);
+  assert.strictEqual((await mod.request('GET', '/api/admin/painel')).status, 200);
+
+  const cats = (await admin.request('GET', '/api/admin/categorias')).json.items;
+  const blocks = [{ t: 'lead', x: 'Abertura da noticia.' }, { t: 'h2', x: 'Um titulo' }, { t: 'p', x: 'Texto com **negrito**.' }, { t: 'ol', items: ['um', 'dois'] }, { t: 'box', x: 'Nota importante' }, { t: 'hr' }, { t: 'quote', x: 'Citacao', by: 'Alguem' }, { t: 'script', x: '<script>' }];
+  const mk = await mod.request('POST', '/api/admin/artigos', { title: 'Noticia em blocos', summary: 'Resumo da noticia.', blocks, categoryId: cats[0].id, journal: 'revista', frame: 'dupla' });
+  assert.strictEqual(mk.status, 201, mk.text);
+  assert.strictEqual(mk.json.item.body.length, 7);
+  assert.strictEqual(mk.json.item.journal, 'revista');
+  const pv = await mod.request('POST', '/api/admin/artigos/previa', { title: 'Previa da noticia', summary: 'Resumo.', blocks, categoryId: cats[0].id, journal: 'tabloide', frame: 'destaque' });
+  assert.strictEqual(pv.status, 200, pv.text);
+  assert.ok(pv.json.article.includes('art--tabloide') && pv.json.article.includes('class="caixa"') && pv.json.feed.includes('frm--destaque'));
+  assert.ok(!pv.json.article.includes('<script'));
+
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+  const ids = [];
+  for (let i = 0; i < 6; i++) {
+    const copy = Buffer.concat([png, Buffer.from([i])]);
+    const up = await mod.request('POST', '/api/admin/media/carregar?tipo=imagem', copy, { 'Content-Type': 'image/png', 'X-Nome': 'a' + i + '.png' });
+    if (up.status === 201) ids.push(up.json.item.id);
+  }
+  if (ids.length === 6) {
+    const many = await mod.request('POST', '/api/admin/artigos', { title: 'Demasiadas imagens', summary: 'Resumo.', blocks: ids.map((id) => ({ t: 'img', id, x: '' })), categoryId: cats[0].id });
+    assert.strictEqual(many.status, 422, many.text);
+  }
+});
+
+test('API propria: chaves, chat v1 e treino em massa', async () => {
+  const admin = new Client(base());
+  await admin.refresh();
+  await admin.request('POST', '/api/auth/entrar', { identifier: adminId, password: adminPassword });
+  await admin.refresh();
+  const none = new Client(base());
+  assert.strictEqual((await none.request('POST', '/api/v1/chat', { message: 'ola' })).status, 401);
+  const k = await admin.request('POST', '/api/admin/api/chaves', { name: 'teste' });
+  assert.strictEqual(k.status, 201, k.text);
+  const key = k.json.key;
+  assert.ok(key.startsWith('olho_'));
+  const h = { Authorization: 'Bearer ' + key };
+  const r = await none.request('POST', '/api/v1/chat', { message: 'Qual é a capital de Angola?', web: false }, h);
+  assert.strictEqual(r.status, 200, r.text);
+  assert.ok(r.json.reply.includes('Luanda') && r.json.model === 'olho-1.0');
+  const imp = await admin.request('POST', '/api/admin/ia/conhecimento/importar', { items: [{ title: 'Qual é o prato nacional da empresa Zorbax?', answer: 'O prato nacional da Zorbax é a funge de bombó.' }] });
+  assert.strictEqual(imp.status, 201, imp.text);
+  const t = await none.request('POST', '/api/v1/chat', { message: 'qual é o prato nacional da Zorbax', web: false }, h);
+  assert.ok(t.json.reply.includes('funge'), t.text);
+  assert.strictEqual((await admin.request('PATCH', '/api/admin/api/chaves/' + k.json.item.id, { active: false })).status, 200);
+  assert.strictEqual((await none.request('POST', '/api/v1/chat', { message: 'ola' }, h)).status, 401);
+  assert.strictEqual((await none.request('GET', '/api/v1/modelo')).status, 200);
 });

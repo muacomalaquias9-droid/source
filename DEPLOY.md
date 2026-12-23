@@ -32,7 +32,7 @@ Use o `Dockerfile`, monte um disco persistente em `/dados` e defina as variaveis
 
 ## Depois de publicar
 
-- Entre em `/admin` com `suporte@olho.ao` e mude a palavra-passe.
+- Entre em `/cordenacao` com o e-mail e a senha que definiu em ADMIN_EMAIL e ADMIN_SENHA.
 - Faca copias: `node scripts/backup.js` (guarde tambem a `OLHO_CHAVE`; sem ela os dados nao abrem).
 
 ## Vercel
@@ -48,6 +48,11 @@ Limites em ambiente serverless: sem tempo real (SSE desligado), limitador de ped
 
 Deploy automatico: `npm run deploy` (ou `bash scripts/deploy-vercel.sh "mensagem"`). No Windows: `scripts\deploy-vercel.bat`. O script testa, faz commit e push, liga o projeto, cria as variaveis em falta, publica e verifica a pagina inicial.
 
-Copias de seguranca (Vercel): em `/admin/backups` o administrador cria copias cifradas e verificadas, descarrega o ficheiro `.bak`, importa, restaura (escrevendo RESTAURAR; antes e criada uma copia automatica) e apaga. Ha uma copia diaria automatica no login do admin e no cron; guardam-se as ultimas 10. Guarde tambem `OLHO_CHAVE`: sem ela as copias nao abrem.
+Copias de seguranca (Vercel): em `/cordenacao/backups` o administrador cria copias cifradas e verificadas, descarrega o ficheiro `.bak`, importa, restaura (escrevendo RESTAURAR; antes e criada uma copia automatica) e apaga. Ha uma copia diaria automatica no login do admin e no cron; guardam-se as ultimas 10. Guarde tambem `OLHO_CHAVE`: sem ela as copias nao abrem.
 
 Portal: so o administrador publica (artigos e videos por ligacao YouTube, Vimeo ou .mp4/.webm). Nao existem contas de leitores. O CSS e proprio (sem Tailwind, por causa da politica CSP estrita e de nao haver dependencias).
+
+Editor e equipa: o editor de noticias tem blocos (titulos, citacoes, listas, caixas, imagens), ate 5 imagens por noticia, estilo de jornal (classico, moderno, revista, tabloide), moldura das imagens e pre-visualizacao (feed, artigo, telemovel). Em `/cordenacao/equipa` o administrador cria acessos para moderadores e administradores. Tres tentativas de entrada falhadas bloqueiam o dispositivo durante 1 minuto (bloqueio local, mantido ao atualizar a pagina); o servidor aplica ainda limites por IP e bloqueio de conta.
+Modelo de IA: OLHO 1.0, motor proprio no servidor (sem APIs de IA de terceiros), com base de conhecimento interna e pesquisa em fontes publicas da web.
+
+API propria do OLHO 1.0: em `/cordenacao/api` o administrador cria chaves (`olho_...`, guardadas apenas como hash) e qualquer aplicacao pode chamar `POST /api/v1/chat` com `Authorization: Bearer <chave>` e `{"message":"..."}`. `GET /api/v1/modelo` descreve o modelo. Limite: 60 pedidos por minuto por chave. Em IA > Conhecimento o administrador treina o modelo (entrada a entrada ou em massa, `pergunta | resposta`); as perguntas sem resposta aparecem em "Sem resposta" para serem ensinadas.

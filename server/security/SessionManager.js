@@ -35,7 +35,9 @@ class SessionManager {
     if (new Date(session.expiresAt) < new Date()) { this.db.sessions.remove(session.id); return null; }
     const user = this.db.users.get(session.userId);
     const admin = String(this.config.get('ADMIN_EMAIL', '')).trim().toLowerCase();
-    if (!user || user.status !== 'ativo' || !admin || user.email !== admin) { this.db.sessions.remove(session.id); return null; }
+    const owner = !!admin && user && user.email === admin;
+    const member = !!user && ['admin', 'moderador'].includes(user.role) && user.passwordHash !== '!';
+    if (!user || user.status !== 'ativo' || !(owner || member)) { this.db.sessions.remove(session.id); return null; }
     if (Date.now() - new Date(session.lastSeenAt).getTime() > 60000) this.db.sessions.update(session.id, { lastSeenAt: new Date().toISOString() });
     return { session, user };
   }

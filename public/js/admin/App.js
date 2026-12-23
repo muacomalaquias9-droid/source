@@ -1,20 +1,22 @@
 (function () {
   const h = window.h;
   const ROUTES = [
-    { path: 'painel', url: '/admin', view: 'DashboardView', label: 'Painel', icon: 'painel', perm: null },
+    { path: 'painel', url: '/cordenacao', view: 'DashboardView', label: 'Painel', icon: 'painel', perm: null },
     { group: 'Redacao' },
-    { path: 'artigos', url: '/admin/artigos', view: 'ArticlesView', label: 'Artigos', icon: 'documento', perm: 'redacao.ver' },
-    { path: 'ia', url: '/admin/ia', view: 'AiView', label: 'O OLHO IA', icon: 'chip', perm: 'ia.ver' },
-    { path: 'fontes', url: '/admin/fontes', view: 'SourcesView', label: 'Fontes', icon: 'antena', perm: 'fontes.ver' },
-    { path: 'newsletter', url: '/admin/newsletter', view: 'NewsletterView', label: 'Newsletter', icon: 'correio', perm: 'newsletter.ver' },
-    { path: 'media', url: '/admin/media', view: 'MediaView', label: 'Media', icon: 'imagem', perm: 'media.gerir' },
+    { path: 'artigos', url: '/cordenacao/artigos', view: 'ArticlesView', label: 'Artigos', icon: 'documento', perm: 'redacao.ver' },
+    { path: 'equipa', url: '/cordenacao/equipa', view: 'TeamView', label: 'Equipa', icon: 'utilizador', perm: 'utilizadores.gerir' },
+    { path: 'ia', url: '/cordenacao/ia', view: 'AiView', label: 'O OLHO IA', icon: 'chip', perm: 'ia.ver' },
+    { path: 'api', url: '/cordenacao/api', view: 'ApiView', label: 'API do modelo', icon: 'chip', perm: 'definicoes.gerir' },
+    { path: 'fontes', url: '/cordenacao/fontes', view: 'SourcesView', label: 'Fontes', icon: 'antena', perm: 'fontes.ver' },
+    { path: 'newsletter', url: '/cordenacao/newsletter', view: 'NewsletterView', label: 'Newsletter', icon: 'correio', perm: 'newsletter.ver' },
+    { path: 'media', url: '/cordenacao/media', view: 'MediaView', label: 'Media', icon: 'imagem', perm: 'media.gerir' },
     { group: 'Gestao' },
-    { path: 'analytics', url: '/admin/analytics', view: 'AnalyticsView', label: 'Analytics', icon: 'grafico', perm: 'analytics.ver' },
-    { path: 'categorias', url: '/admin/categorias', view: 'CategoriesView', label: 'Seccoes', icon: 'etiqueta', perm: 'categorias.gerir' },
-    { path: 'idiomas', url: '/admin/idiomas', view: 'LanguagesView', label: 'Idiomas', icon: 'globo', perm: 'definicoes.gerir' },
-    { path: 'definicoes', url: '/admin/definicoes', view: 'SettingsView', label: 'Definicoes', icon: 'engrenagem', perm: 'definicoes.gerir' },
-    { path: 'backups', url: '/admin/backups', view: 'BackupsView', label: 'Copias', icon: 'disco', perm: 'backups.gerir' },
-    { path: 'auditoria', url: '/admin/auditoria', view: 'AuditView', label: 'Auditoria', icon: 'registo', perm: 'auditoria.ver' }
+    { path: 'analytics', url: '/cordenacao/analytics', view: 'AnalyticsView', label: 'Analytics', icon: 'grafico', perm: 'analytics.ver' },
+    { path: 'categorias', url: '/cordenacao/categorias', view: 'CategoriesView', label: 'Seccoes', icon: 'etiqueta', perm: 'categorias.gerir' },
+    { path: 'idiomas', url: '/cordenacao/idiomas', view: 'LanguagesView', label: 'Idiomas', icon: 'globo', perm: 'definicoes.gerir' },
+    { path: 'definicoes', url: '/cordenacao/definicoes', view: 'SettingsView', label: 'Definicoes', icon: 'engrenagem', perm: 'definicoes.gerir' },
+    { path: 'backups', url: '/cordenacao/backups', view: 'BackupsView', label: 'Copias', icon: 'disco', perm: 'backups.gerir' },
+    { path: 'auditoria', url: '/cordenacao/auditoria', view: 'AuditView', label: 'Auditoria', icon: 'registo', perm: 'auditoria.ver' }
   ];
 
   class App {
@@ -39,7 +41,7 @@
     }
 
     resolve(pathname) {
-      const parts = pathname.replace(/^\/admin\/?/, '').split('/').filter(Boolean);
+      const parts = pathname.replace(/^\/cordenacao\/?/, '').split('/').filter(Boolean);
       if (!parts.length) return { route: ROUTES[0], params: [] };
       if (parts[0] === 'artigos' && parts[1]) return { route: { path: 'artigos', view: 'EditorView', label: 'Artigo', perm: 'artigos.escrever' }, params: [parts[1]] };
       const route = ROUTES.find((r) => r.path === parts[0]);

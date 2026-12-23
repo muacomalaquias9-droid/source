@@ -7,6 +7,7 @@ const crypto = require('node:crypto');
 const SETS = {
   'portal.css': ['css/portal.css'],
   'portal.js': ['js/portal/Portal.js'],
+  'entrar.js': ['js/portal/Entrar.js'],
   'app.css': ['base', 'layout', 'components', 'article', 'chat', 'glass', 'splash'].map((n) => 'css/' + n + '.css'),
   'landing.css': ['base', 'layout', 'components', 'article', 'chat', 'glass', 'splash', 'landing'].map((n) => 'css/' + n + '.css'),
   'ia.css': ['base', 'components', 'glass', 'splash', 'ia'].map((n) => 'css/' + n + '.css'),

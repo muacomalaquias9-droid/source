@@ -18,6 +18,9 @@ class ArticleService {
     if (input.subtitle !== undefined) set('subtitle', Text.clean(input.subtitle, 260));
     if (input.summary !== undefined) set('summary', Text.clean(input.summary, 600));
     if (input.bodyText !== undefined) { set('body', ContentFormatter.parse(input.bodyText)); set('readingMinutes', Text.readingMinutes(ContentFormatter.toPlain(out.body))); }
+    if (Array.isArray(input.blocks)) { set('body', ContentFormatter.sanitize(input.blocks)); set('readingMinutes', Text.readingMinutes(ContentFormatter.toPlain(out.body))); }
+    if (input.journal !== undefined && ['classico', 'moderno', 'revista', 'tabloide'].includes(input.journal)) set('journal', input.journal);
+    if (input.frame !== undefined && ['nenhuma', 'simples', 'dupla', 'destaque'].includes(input.frame)) set('frame', input.frame);
     if (input.categoryId !== undefined) { if (!this.db.categories.peek(input.categoryId)) errors.categoryId = 'seccao invalida'; set('categoryId', input.categoryId); }
     if (input.tags !== undefined) set('tags', (Array.isArray(input.tags) ? input.tags : String(input.tags).split(',')).map((t) => Text.clean(t, 40)).filter(Boolean).slice(0, 12));
     if (input.kind !== undefined && Article.kinds.includes(input.kind)) set('kind', input.kind);
@@ -44,6 +47,12 @@ class ArticleService {
         tr[lang] = { title: Text.clean(v.title, 180), subtitle: Text.clean(v.subtitle, 260), summary: Text.clean(v.summary, 600), body: ContentFormatter.parse(v.bodyText || '') };
       }
       set('translations', tr);
+    }
+    if (out.body || out.coverMediaId) {
+      const ids = new Set((out.body || input.existingBody || []).filter((b) => b.t === 'img').map((b) => b.id));
+      if (out.coverMediaId) ids.add(out.coverMediaId);
+      for (const id of ids) if (!this.db.media.peek(id)) errors.blocks = 'uma das imagens ja nao existe';
+      if (ids.size > 5) errors.blocks = 'maximo de 5 imagens por noticia';
     }
     if (Object.keys(errors).length) throw new ValidationError(errors);
     return out;
@@ -108,7 +117,7 @@ class ArticleService {
         patch = { status: 'agendado', scheduledAt: when.toISOString() };
         break;
       }
-      case 'publicar': if (!can('artigos.publicar') || !(['aprovado', 'agendado'].includes(a.status) || (ctx.user && ctx.user.role === 'admin' && ['rascunho', 'revisao'].includes(a.status)))) fail(); patch = { status: 'publicado', publishedAt: new Date().toISOString(), scheduledAt: '' }; break;
+      case 'publicar': if (!can('artigos.publicar') || !(['aprovado', 'agendado'].includes(a.status) || (ctx.user && ['admin', 'moderador'].includes(ctx.user.role) && ['rascunho', 'revisao'].includes(a.status)))) fail(); patch = { status: 'publicado', publishedAt: new Date().toISOString(), scheduledAt: '' }; break;
       case 'arquivar': if (!can('artigos.publicar') || !['publicado', 'rejeitado', 'rascunho'].includes(a.status)) fail(); patch = { status: 'arquivado' }; break;
       case 'restaurar': if (!can('artigos.publicar') || a.status !== 'arquivado') fail(); patch = { status: 'rascunho' }; break;
       default: throw new ValidationError({ action: 'acao desconhecida' });
@@ -131,7 +140,7 @@ class ArticleService {
       this.ia.unindex('a:' + next.id);
     }
     if (next.status === 'revisao') this.bus.emit('artigo:revisao', next);
-    if (['aprovado', 'rejeitado'].includes(next.status) && next.authorId !== (ctx && ctx.user && ctx.user.id)) this.notifications.notifyUser(next.authorId, 'artigo', 'O seu artigo foi ' + next.status, next.title, '/admin/newsroom');
+    if (['aprovado', 'rejeitado'].includes(next.status) && next.authorId !== (ctx && ctx.user && ctx.user.id)) this.notifications.notifyUser(next.authorId, 'artigo', 'O seu artigo foi ' + next.status, next.title, '/cordenacao/artigos');
     return next;
   }
 
@@ -192,7 +201,9 @@ class ArticleService {
   detail(id) {
     const a = this.db.articles.get(id);
     if (!a) throw new NotFoundError();
-    return { ...a, bodyText: ContentFormatter.toText(a.body), translations: Object.fromEntries(Object.entries(a.translations || {}).map(([l, v]) => [l, { ...v, bodyText: ContentFormatter.toText(v.body) }])) };
+    const media = {};
+    for (const id of new Set([a.coverMediaId, ...(a.body || []).filter((b) => b.t === 'img').map((b) => b.id)].filter(Boolean))) { const m = this.db.media.peek(id); if (m) media[id] = '/media/' + m.storedName; }
+    return { ...a, media, bodyText: ContentFormatter.toText(a.body), translations: Object.fromEntries(Object.entries(a.translations || {}).map(([l, v]) => [l, { ...v, bodyText: ContentFormatter.toText(v.body) }])) };
   }
 
   history(id) {
@@ -240,7 +251,14 @@ class ArticleService {
     const cat = this.db.categories.peek(a.categoryId);
     const author = this.db.users.peek(a.authorId);
     const catView = cat ? this.categories.localize(cat, lang) : null;
-    return { id: a.id, publicId: a.publicId, url: '/pagina=?' + a.publicId, title: t.title, subtitle: t.subtitle, summary: t.summary, kind: a.kind, scope: a.scope, origin: a.origin, verification: a.verification, tags: a.tags, category: catView, author: author ? { name: author.name, url: '/perfil=?' + author.publicId, publicId: author.publicId, avatarColor: author.avatarColor, headline: author.headline } : null, publishedAt: a.publishedAt, updatedAt: a.updatedAt, readingMinutes: a.readingMinutes, cover: this.coverUrl(a), coverAlt: a.coverAlt || a.title, views: a.views, featured: a.featured, hasVideo: !!a.videoUrl, video: VideoLink.parse(a.videoUrl), breaking: a.breaking, allowComments: a.allowComments, sources: a.sources, language: a.language, translated: !!(tr && tr.title), body: t.body };
+    return { id: a.id, publicId: a.publicId, url: '/pagina=?' + a.publicId, title: t.title, subtitle: t.subtitle, summary: t.summary, kind: a.kind, scope: a.scope, origin: a.origin, verification: a.verification, tags: a.tags, category: catView, author: author ? { name: author.name, url: '/perfil=?' + author.publicId, publicId: author.publicId, avatarColor: author.avatarColor, headline: author.headline } : null, publishedAt: a.publishedAt, updatedAt: a.updatedAt, readingMinutes: a.readingMinutes, cover: this.coverUrl(a), coverAlt: a.coverAlt || a.title, views: a.views, featured: a.featured, journal: a.journal || 'classico', frame: a.frame || 'simples', hasVideo: !!a.videoUrl, video: VideoLink.parse(a.videoUrl), breaking: a.breaking, allowComments: a.allowComments, sources: a.sources, language: a.language, translated: !!(tr && tr.title), body: t.body };
+  }
+
+  preview(ctx, input, lang) {
+    const c = this.clean(input, ctx.user);
+    const now = new Date().toISOString();
+    const a = { id: 'previa', publicId: '000000', title: c.title || 'Título da notícia', subtitle: c.subtitle || '', summary: c.summary || '', body: c.body || [], categoryId: c.categoryId || '', tags: c.tags || [], authorId: ctx.user.id, kind: c.kind || 'noticia', scope: c.scope || 'angola', origin: 'humano', verification: c.verification || 'confirmado', publishedAt: now, updatedAt: now, readingMinutes: c.readingMinutes || 1, coverMediaId: c.coverMediaId || '', coverAlt: c.coverAlt || '', views: 0, featured: false, videoUrl: c.videoUrl || '', journal: c.journal || 'classico', frame: c.frame || 'simples', sources: c.sources || [], language: 'pt', allowComments: false, breaking: false, translations: {} };
+    return this.present(a, lang);
   }
 
   card(a, lang) {

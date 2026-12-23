@@ -59,7 +59,19 @@ class Application {
     const ctx = new HttpContext(req, res, this);
     this.headers.apply(res);
     try {
+      const v1 = ctx.path.startsWith('/api/v1/');
+      if (v1) {
+        ctx.res.setHeader('Access-Control-Allow-Origin', '*');
+        ctx.res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+        ctx.res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+        ctx.res.setHeader('Access-Control-Max-Age', '86400');
+        if (ctx.method === 'OPTIONS') { ctx.noContent(); return; }
+      }
       if (!['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(ctx.method)) throw new AppError(405, 'metodo', 'Metodo nao permitido');
+      if (ctx.path.startsWith('/js/admin/') || ctx.path === '/css/admin.css') {
+        const early = this.sessions.load(ctx);
+        if (!early || !['admin', 'moderador'].includes(early.user.role)) throw new AppError(404, 'nao_encontrado', 'Pagina nao encontrada');
+      }
       if (this.static.serve(ctx)) return;
       ctx.limit('geral', 900, 60000);
       const loaded = this.sessions.load(ctx);
@@ -68,7 +80,8 @@ class Application {
       const route = this.router.match(ctx.method, ctx.path);
       if (!route) throw new AppError(404, 'nao_encontrado', 'Pagina nao encontrada');
       ctx.params = route.params;
-      if (this.unsafe.has(ctx.method)) {
+      if (this.unsafe.has(ctx.method) && v1) await ctx.readBody();
+      else if (this.unsafe.has(ctx.method)) {
         if (!this.checkOrigin(ctx)) throw new AppError(403, 'origem', 'Origem do pedido nao permitida');
         if (!this.sessions.verifyCsrf(ctx)) throw new AppError(403, 'csrf', 'Token de seguranca invalido. Recarregue a pagina.');
         await ctx.readBody();

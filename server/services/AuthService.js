@@ -61,28 +61,43 @@ class AuthService {
   async login(ctx, input) {
     ctx.limit('login', 12, 600000);
     const cred = this.adminCredentials();
-    if (!cred) throw new ForbiddenError('Acesso administrativo nao configurado: defina ADMIN_EMAIL e ADMIN_SENHA nas variaveis de ambiente');
     const identifier = Text.clean(input.identifier, 160).toLowerCase();
-    const idOk = this.vault.safeEqual(this.vault.sha256(identifier), this.vault.sha256(cred.email));
-    const passOk = this.vault.safeEqual(this.vault.sha256(String(input.password || '')), this.vault.sha256(cred.password));
-    const known = this.db.users.byUnique('email', cred.email);
-    if (known && known.lockedUntil && new Date(known.lockedUntil) > new Date()) throw new ForbiddenError('Acesso temporariamente bloqueado por tentativas falhadas. Tente mais tarde.');
-    if (!(idOk && passOk)) {
-      if (idOk && known) {
-        const failed = known.failedLogins + 1;
-        this.db.users.update(known.id, { failedLogins: failed, lockedUntil: failed >= 5 ? new Date(Date.now() + 15 * 60000).toISOString() : '' });
-        this.audit.record({ ...ctx, user: known }, 'login.falha', known.id, { tentativas: failed }, failed >= 5 ? 'critico' : 'aviso');
-      } else {
-        this.audit.record(ctx, 'login.falha', identifier.slice(0, 40), {}, 'aviso');
+    const password = String(input.password || '');
+    const isOwner = !!cred && this.vault.safeEqual(this.vault.sha256(identifier), this.vault.sha256(cred.email));
+    let user = null;
+    if (isOwner) {
+      const known = this.db.users.byUnique('email', cred.email);
+      if (known && known.lockedUntil && new Date(known.lockedUntil) > new Date()) throw new ForbiddenError('Acesso temporariamente bloqueado por tentativas falhadas. Tente mais tarde.');
+      const passOk = this.vault.safeEqual(this.vault.sha256(password), this.vault.sha256(cred.password));
+      if (!passOk) {
+        if (known) {
+          const failed = known.failedLogins + 1;
+          this.db.users.update(known.id, { failedLogins: failed, lockedUntil: failed >= 5 ? new Date(Date.now() + 15 * 60000).toISOString() : '' });
+          this.audit.record({ ...ctx, user: known }, 'login.falha', known.id, { tentativas: failed }, failed >= 5 ? 'critico' : 'aviso');
+        }
+        throw new UnauthorizedError('Credenciais invalidas');
       }
-      throw new UnauthorizedError('Credenciais invalidas');
+      user = this.ensureAdmin(cred.email);
+    } else {
+      const member = this.db.users.byUnique('email', identifier);
+      const eligible = member && ['admin', 'moderador'].includes(member.role) && member.passwordHash !== '!' && member.status === 'ativo';
+      if (eligible && member.lockedUntil && new Date(member.lockedUntil) > new Date()) throw new ForbiddenError('Acesso temporariamente bloqueado por tentativas falhadas. Tente mais tarde.');
+      const ok = eligible && await this.hasher.verify(password, member.passwordHash);
+      if (!ok) {
+        if (eligible) {
+          const failed = member.failedLogins + 1;
+          this.db.users.update(member.id, { failedLogins: failed, lockedUntil: failed >= 5 ? new Date(Date.now() + 15 * 60000).toISOString() : '' });
+          this.audit.record({ ...ctx, user: member }, 'login.falha', member.id, { tentativas: failed }, 'aviso');
+        } else this.audit.record(ctx, 'login.falha', identifier.slice(0, 40), {}, 'aviso');
+        throw new UnauthorizedError('Credenciais invalidas');
+      }
+      user = member;
     }
-    const user = this.ensureAdmin(cred.email);
     this.db.users.update(user.id, { failedLogins: 0, lockedUntil: '', lastLoginAt: new Date().toISOString() });
     this.sessions.destroy(ctx);
     this.sessions.create(ctx, user);
     this.audit.record({ ...ctx, user }, 'login.sucesso', user.id);
-    try { if (this.root.backups) await this.root.backups.ensureDaily(); } catch (e) { this.logger.error('backup', e.message); }
+    try { if (this.root.backups && user.role === 'admin') await this.root.backups.ensureDaily(); } catch (e) { this.logger.error('backup', e.message); }
     return this.db.users.get(user.id);
   }
 

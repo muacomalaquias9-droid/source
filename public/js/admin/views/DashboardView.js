@@ -7,7 +7,7 @@
     async render(root) {
       const d = await this.api.get('/api/admin/painel');
       const a = d.articles;
-      root.appendChild(h('div', { class: 'hero' }, h('div', {}, h('h2', { text: 'Painel de redacao' }), h('p', { text: 'Tudo o que aparece no portal e publicado por si. Nada sai sem a sua aprovacao.' }), h('div', { class: 'bar' }, h('a', { class: 'btn', href: '/admin/artigos/novo', 'data-link': true }, 'Nova publicacao'), h('a', { class: 'btn ghost', href: '/admin/backups', 'data-link': true }, 'Copias de seguranca'), h('a', { class: 'btn ghost', href: '/', target: '_blank', rel: 'noopener' }, 'Ver portal'))), h('img', { src: '/img/site/mapa-pontos.jpg', alt: '', width: 420, height: 200 })));
+      root.appendChild(h('div', { class: 'hero' }, h('div', {}, h('h2', { text: 'Painel de redacao' }), h('p', { text: 'Tudo o que aparece no portal e publicado por si. Nada sai sem a sua aprovacao.' }), h('div', { class: 'bar' }, h('a', { class: 'btn', href: '/cordenacao/artigos/novo', 'data-link': true }, 'Nova publicacao'), h('a', { class: 'btn ghost', href: '/cordenacao/backups', 'data-link': true }, 'Copias de seguranca'), h('a', { class: 'btn ghost', href: '/', target: '_blank', rel: 'noopener' }, 'Ver portal'))), h('img', { src: '/img/site/mapa-pontos.jpg', alt: '', width: 420, height: 200 })));
       root.appendChild(h('div', { class: 'kpis' }, this.kpi('Publicados', a.publicado || 0), this.kpi('Em revisao', a.revisao || 0), this.kpi('Rascunhos', a.rascunho || 0), this.kpi('Agendados', a.agendado || 0),
         d.subscribers ? this.kpi('Subscritores ativos', d.subscribers.ativo || 0) : null));
       if (d.analytics) {

@@ -5,11 +5,11 @@ class NotificationService {
     this.db = db;
     this.hub = hub;
     bus.on('artigo:publicado', (a) => this.hub.publish('ultima_hora', { titulo: a.title, url: '/pagina=?' + a.publicId, categoria: a.categoryName || '' }, { type: 'publico' }));
-    bus.on('ia:rascunho', (d) => this.notifyStaff('rascunho', 'Novo rascunho do O OLHO IA', d.title, '/admin/ai?aba=rascunhos'));
-    bus.on('fonte:falha', (s) => this.notifyStaff('fonte', 'Falha na fonte ' + s.name, s.error, '/admin/sources'));
-    bus.on('job:falha', (j) => this.notifyStaff('job', 'Tarefa falhou: ' + j.type, j.error, '/admin/ai?aba=tarefas'));
-    bus.on('artigo:revisao', (a) => this.notifyStaff('revisao', 'Artigo para revisao', a.title, '/admin/newsroom'));
-    bus.on('newsletter:aprovacao', (n) => this.notifyStaff('newsletter', 'Newsletter para aprovacao', n.title, '/admin/newsletter'));
+    bus.on('ia:rascunho', (d) => this.notifyStaff('rascunho', 'Novo rascunho do O OLHO IA', d.title, '/cordenacao/ai?aba=rascunhos'));
+    bus.on('fonte:falha', (s) => this.notifyStaff('fonte', 'Falha na fonte ' + s.name, s.error, '/cordenacao/sources'));
+    bus.on('job:falha', (j) => this.notifyStaff('job', 'Tarefa falhou: ' + j.type, j.error, '/cordenacao/ai?aba=tarefas'));
+    bus.on('artigo:revisao', (a) => this.notifyStaff('revisao', 'Artigo para revisao', a.title, '/cordenacao/newsroom'));
+    bus.on('newsletter:aprovacao', (n) => this.notifyStaff('newsletter', 'Newsletter para aprovacao', n.title, '/cordenacao/newsletter'));
   }
 
   notifyStaff(kind, title, body, link) {

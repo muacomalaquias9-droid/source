@@ -21,6 +21,8 @@ class Article {
     language: { type: 'string', max: 8, default: 'pt' },
     coverTheme: { type: 'string', max: 30, default: '' },
     coverMediaId: { type: 'string', default: '' },
+    journal: { type: 'string', enum: ['classico', 'moderno', 'revista', 'tabloide'], default: 'classico' },
+    frame: { type: 'string', enum: ['nenhuma', 'simples', 'dupla', 'destaque'], default: 'simples' },
     videoUrl: { type: 'string', max: 300, default: '' },
     coverAlt: { type: 'string', max: 200, default: '' },
     seoTitle: { type: 'string', max: 70, default: '' },

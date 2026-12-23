@@ -55,10 +55,17 @@
 
     async conhecimento(root) {
       const d = await this.api.get('/api/admin/ia/conhecimento');
-      const spec = [{ name: 'title', label: 'Titulo' }, { name: 'body', label: 'Texto', type: 'textarea', rows: 6 }, { name: 'lang', label: 'Idioma', default: 'pt' }];
+      const spec = [{ name: 'title', label: 'Pergunta ou titulo' }, { name: 'answer', label: 'Resposta', type: 'textarea', rows: 6 }, { name: 'keywords', label: 'Palavras-chave (separadas por virgula)' }, { name: 'language', label: 'Idioma', default: 'pt' }];
+      const ta = h('textarea', { rows: 5, placeholder: 'Importar em massa, uma por linha: pergunta | resposta' });
+      root.appendChild(this.box('Treinar o OLHO 1.0 em massa', ta, this.button('Importar', async () => {
+        const items = ta.value.split('\n').map((l) => l.split('|')).filter((p) => p.length >= 2 && p[0].trim() && p.slice(1).join('|').trim()).map((p) => ({ title: p[0].trim(), answer: p.slice(1).join('|').trim() }));
+        const r = await this.api.post('/api/admin/ia/conhecimento/importar', { items });
+        window.toast.ok(r.imported + ' entradas aprendidas');
+        this.refresh();
+      })));
       root.appendChild(h('div', { class: 'bar' }, this.button('Nova entrada', () => this.dialog('Nova entrada', spec, {}, (v) => this.api.post('/api/admin/ia/conhecimento', v)))));
-      root.appendChild(this.box('', this.table([{ label: 'Titulo', key: 'title' }, { label: 'Idioma', key: 'lang' },
-        { label: '', render: (r) => h('div', { class: 'bar' }, this.button('Editar', () => this.dialog('Editar', spec, r, (v) => this.api.put('/api/admin/ia/conhecimento/' + r.id, v)), 'ghost'), this.button('Remover', async () => { if (await this.app.modal.confirm('Remover entrada?')) { await this.api.del('/api/admin/ia/conhecimento/' + r.id); this.refresh(); } }, 'ghost')) }], d.items)));
+      root.appendChild(this.box('', this.table([{ label: 'Titulo', key: 'title' }, { label: 'Idioma', key: 'language' }, { label: 'Usos', key: 'hits' },
+        { label: '', render: (r) => h('div', { class: 'bar' }, this.button('Editar', () => this.dialog('Editar', spec, { ...r, keywords: (r.keywords || []).join(', ') }, (v) => this.api.put('/api/admin/ia/conhecimento/' + r.id, v)), 'ghost'), this.button('Remover', async () => { if (await this.app.modal.confirm('Remover entrada?')) { await this.api.del('/api/admin/ia/conhecimento/' + r.id); this.refresh(); } }, 'ghost')) }], d.items)));
     }
 
     async semresposta(root) {

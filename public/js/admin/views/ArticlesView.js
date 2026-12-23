@@ -11,9 +11,9 @@
       const [list, counts] = await Promise.all([this.api.get('/api/admin/artigos?' + qs), this.api.get('/api/admin/painel')]);
       const status = h('select', { onchange: (e) => { this.q.status = e.target.value; this.q.page = 1; this.refresh(); } }, h('option', { value: '' }, 'Todos os estados'), Object.keys(counts.articles).map((s) => h('option', { value: s, selected: this.q.status === s }, s + ' (' + counts.articles[s] + ')')));
       const search = h('input', { type: 'search', placeholder: 'Pesquisar titulo', value: this.q.q, onkeydown: (e) => { if (e.key === 'Enter') { this.q.q = e.target.value; this.q.page = 1; this.refresh(); } } });
-      root.appendChild(h('div', { class: 'bar' }, status, search, h('a', { class: 'btn', href: '/admin/artigos/novo', 'data-link': true }, 'Novo artigo')));
+      root.appendChild(h('div', { class: 'bar' }, status, search, h('a', { class: 'btn', href: '/cordenacao/artigos/novo', 'data-link': true }, 'Novo artigo')));
       root.appendChild(this.box('', this.table([
-        { label: 'Titulo', render: (r) => h('a', { href: '/admin/artigos/' + r.id, 'data-link': true, text: r.title }) },
+        { label: 'Titulo', render: (r) => h('a', { href: '/cordenacao/artigos/' + r.id, 'data-link': true, text: r.title }) },
         { label: 'Estado', render: (r) => this.pill(r.status, STATUS[r.status]) },
         { label: 'Origem', render: (r) => r.origin === 'ia' ? this.pill('IA (rascunho)', 'in') : 'Humana' },
         { label: 'Seccao', key: 'category' }, { label: 'Autor', key: 'author' }, { label: 'Vistas', key: 'views' },

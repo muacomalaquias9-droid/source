@@ -58,8 +58,9 @@ class AiAdminController extends BaseController {
 
   saveKnowledge(ctx, id) {
     const b = ctx.body;
-    const data = { title: Text.clean(b.title, 200), body: Text.multiline(b.body, 4000), lang: Text.clean(b.lang || 'pt', 5), tags: Array.isArray(b.tags) ? b.tags.map((t) => Text.clean(t, 40)).filter(Boolean).slice(0, 12) : [] };
-    if (!data.title || !data.body) throw new ValidationError({ message: 'titulo e texto obrigatorios' });
+    const kw = Array.isArray(b.keywords) ? b.keywords : String(b.keywords || '').split(/[,\s]+/);
+    const data = { title: Text.clean(b.title, 140), answer: Text.multiline(b.answer !== undefined ? b.answer : b.body, 2400), language: Text.clean(b.language || b.lang || 'pt', 5), keywords: kw.map((t) => Text.clean(t, 40).toLowerCase()).filter(Boolean).slice(0, 12) };
+    if (!data.title || !data.answer) throw new ValidationError({ message: 'pergunta/titulo e resposta obrigatorios' });
     const row = id ? this.s.db.knowledge.update(id, data) : this.s.db.knowledge.insert(data);
     this.s.ia.indexKnowledge(row);
     this.s.audit.record(ctx, id ? 'ia.conhecimento.editar' : 'ia.conhecimento.criar', row.id);

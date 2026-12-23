@@ -42,7 +42,7 @@ class SeoService {
   }
 
   robots() {
-    return ['User-agent: *', 'Allow: /', 'Disallow: /admin', 'Disallow: /api/', 'Disallow: /entrar', 'Disallow: /ia', 'Disallow: /t/', 'Sitemap: ' + this.abs('/sitemap.xml'), ''].join('\n');
+    return ['User-agent: *', 'Allow: /', 'Disallow: /api/', 'Disallow: /ia', 'Disallow: /t/', 'Sitemap: ' + this.abs('/sitemap.xml'), ''].join('\n');
   }
 
   rss() {

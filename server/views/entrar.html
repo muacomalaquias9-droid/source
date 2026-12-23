@@ -1,18 +1,17 @@
 {{> head}}
-<body class="p login-page" data-path="/entrar">
+<body class="p login-page" >
 <div class="login">
   <aside class="login__art">
     <a class="logo" href="/"><span>{{page.siteName}}</span></a>
     <img class="contour" src="/img/site/contornos.png" alt="" width="562" height="1000" draggable="false">
     <img class="fly" src="/img/site/voo.jpg" alt="" width="736" height="552" draggable="false">
-    <p>Área reservada à administração: publicar notícias e vídeos, gerir cópias de segurança e acompanhar o portal.</p>
+    <p>Coordenação editorial: publicar notícias e vídeos, gerir a equipa e as cópias de segurança.</p>
   </aside>
   <section class="login__form">
     <div class="login__box">
-      <a class="login__back" href="/">{{icon seta}} Voltar ao portal</a>
       <span class="lock">{{icon cadeado}}</span>
-      <h1>Entrar</h1>
-      <p>Acesso restrito ao administrador.</p>
+      <h1>Coordenação</h1>
+      <p>Acesso reservado à equipa de coordenação.</p>
       <form data-form="login" novalidate>
         <label class="field"><span>E-mail</span><input name="identifier" type="email" autocomplete="username" required maxlength="160"></label>
         <label class="field"><span>Palavra-passe</span><div class="pwd"><input name="password" type="password" autocomplete="current-password" required maxlength="200"><button type="button" data-eye aria-label="Mostrar palavra-passe">{{icon olho}}</button></div></label>
@@ -22,4 +21,6 @@
     </div>
   </section>
 </div>
-{{> scripts}}
+<script src="/b/entrar.js?v={{page.version}}" defer></script>
+</body>
+</html>

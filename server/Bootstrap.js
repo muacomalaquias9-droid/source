@@ -61,6 +61,7 @@ class Bootstrap {
     const AuthService = require('./services/AuthService');
     s.auth = new AuthService(s);
     s.users = new (require('./services/UserService'))(s);
+    s.apiKeys = new (require('./services/ApiKeyService'))(s);
     s.articles = new (require('./services/ArticleService'))(s);
     s.comments = new (require('./services/CommentService'))(s);
     s.seo = new (require('./services/SeoService'))(s.config, s.settings, s.db, s.articles, s.categories);
@@ -96,7 +97,7 @@ class Bootstrap {
     s.scheduler = new Scheduler(s);
     s.app = new Application({ config: s.config, logger: s.logger, limiter: s.limiter, sessions: s.sessions, headers: new SecurityHeaders(s.config), views: s.views, i18n: s.translations });
     s.app.pageData = (ctx, meta) => s.pages.build(ctx, meta);
-    const controllers = ['Public', 'Auth', 'Content', 'Chat', 'Realtime', 'Seo', 'Admin', 'Newsroom', 'AiAdmin', 'Source', 'NewsletterAdmin', 'MediaAdmin', 'AnalyticsAdmin', 'Cron'];
+    const controllers = ['Public', 'Auth', 'Content', 'Chat', 'Realtime', 'Seo', 'Admin', 'Newsroom', 'AiAdmin', 'Source', 'NewsletterAdmin', 'MediaAdmin', 'AnalyticsAdmin', 'Api', 'Cron'];
     s.app.mount(controllers.map((name) => new (require('./controllers/' + name + 'Controller'))(s)));
     return s.app;
   }

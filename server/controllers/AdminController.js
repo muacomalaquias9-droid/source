@@ -5,9 +5,9 @@ const { NotFoundError, ValidationError } = require('../core/Errors');
 class AdminController extends BaseController {
   register(r) {
     const s = this.s;
-    r.get('/admin', (ctx) => this.shell(ctx));
-    r.get('/admin/:a', (ctx) => this.shell(ctx));
-    r.get('/admin/:a/:b', (ctx) => this.shell(ctx));
+    r.get('/cordenacao', (ctx) => this.shell(ctx));
+    r.get('/cordenacao/:a', (ctx) => this.shell(ctx));
+    r.get('/cordenacao/:a/:b', (ctx) => this.shell(ctx));
     r.get('/api/admin/painel', this.staff, (ctx) => this.dashboard(ctx));
 
     r.get('/api/admin/categorias', this.need('categorias.gerir'), (ctx) => this.ok(ctx, { items: s.categories.list(ctx.lang, true) }));
@@ -18,6 +18,8 @@ class AdminController extends BaseController {
     r.get('/api/admin/utilizadores', this.need('utilizadores.gerir'), (ctx) => this.ok(ctx, s.users.list(ctx.query)));
     r.post('/api/admin/utilizadores', this.need('utilizadores.gerir'), async (ctx) => this.ok(ctx, { item: await s.users.createStaff(ctx, ctx.body) }, 201));
     r.patch('/api/admin/utilizadores/:id', this.need('utilizadores.gerir'), (ctx) => this.ok(ctx, { item: s.users.update(ctx, ctx.params.id, ctx.body) }));
+    r.post('/api/admin/utilizadores/:id/senha', this.need('utilizadores.gerir'), async (ctx) => { await s.users.resetPassword(ctx, ctx.params.id, ctx.body.password); this.ok(ctx, {}); });
+    r.delete('/api/admin/utilizadores/:id', this.need('utilizadores.gerir'), (ctx) => { s.users.remove(ctx, ctx.params.id); this.ok(ctx, {}); });
 
     r.get('/api/admin/definicoes', this.need('definicoes.gerir'), (ctx) => this.ok(ctx, { groups: s.settings.grouped(false) }));
     r.put('/api/admin/definicoes', this.need('definicoes.gerir'), (ctx) => this.saveSettings(ctx));
@@ -63,7 +65,11 @@ class AdminController extends BaseController {
   }
 
   shell(ctx) {
-    if (!ctx.user || !this.s.authz.isStaff(ctx.user)) return ctx.redirect('/entrar?next=' + encodeURIComponent(ctx.path));
+    if (!ctx.user || !this.s.authz.isStaff(ctx.user)) {
+      ctx.res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+      ctx.html(this.s.views.render('entrar', { page: this.s.pages.build(ctx, { title: 'Coordenação', noindex: true }) }, ctx.lang));
+      return;
+    }
     const page = this.s.pages.build(ctx, { title: 'Painel' });
     ctx.html(this.s.views.render('admin', { page, permissions: this.s.authz.permissionsOf(ctx.user) }, ctx.lang));
   }

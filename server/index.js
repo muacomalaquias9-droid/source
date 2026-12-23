@@ -6,7 +6,7 @@ async function main() {
   const boot = new Bootstrap(path.resolve(__dirname, '..'));
   await boot.build();
   const info = await boot.start();
-  console.log('\n  O OLHO pronto: http://localhost:' + info.port + '\n  Administracao: http://localhost:' + info.port + '/admin\n');
+  console.log('\n  O OLHO pronto: http://localhost:' + info.port + '\n  Administracao: http://localhost:' + info.port + '/cordenacao\n');
   const shutdown = async () => { await boot.stop(); process.exit(0); };
   process.on('SIGINT', shutdown);
   process.on('SIGTERM', shutdown);

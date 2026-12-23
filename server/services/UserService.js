@@ -14,28 +14,51 @@ class UserService {
 
   list(query) {
     const q = Text.clean(query.q, 60).toLowerCase();
-    const where = (u) => (!query.role || u.role === query.role) && (!q || u.name.toLowerCase().includes(q) || u.email.includes(q) || u.username.includes(q));
+    const where = (u) => ['admin', 'moderador'].includes(u.role) && (!query.role || u.role === query.role) && (!q || u.name.toLowerCase().includes(q) || u.email.includes(q) || u.username.includes(q));
     const page = this.db.users.page(where, { sort: '-createdAt', page: Number(query.page) || 1, limit: 25 });
     return { ...page, items: page.items.map((u) => this.adminView(u)) };
   }
 
-  async createStaff() {
-    throw new ForbiddenError('Apenas existe a conta de administrador, definida nas variaveis de ambiente');
+  ownerEmail() { return String(this.config.get('ADMIN_EMAIL', '')).trim().toLowerCase(); }
+
+  async createStaff(ctx, input) {
+    const role = input.role === 'admin' ? 'admin' : input.role === 'moderador' ? 'moderador' : '';
+    if (!role) throw new ValidationError({ role: 'escolha moderador ou administrador' });
+    const email = Text.clean(input.email, 160).toLowerCase();
+    const local = (email.split('@')[0] || 'membro').replace(/[^a-z0-9._-]/g, '').slice(0, 22) || 'membro';
+    let username = local.length < 3 ? local + 'xxx' : local;
+    let n = 1;
+    while (this.db.users.byUnique('username', username)) username = local.slice(0, 22) + (++n);
+    const user = await this.auth.create({ name: Text.clean(input.name, 80) || local, username, email, password: input.password }, role, {});
+    this.audit.record(ctx, 'equipa.convidar', user.id, { role }, 'aviso');
+    return this.adminView(user);
   }
 
-  async createStaffLegacy(ctx, input) {
-    if (!User.roles.includes(input.role) || input.role === 'admin' && ctx.user.role !== 'admin') throw new ValidationError({ role: 'funcao invalida' });
-    const user = await this.auth.create(input, input.role, { mustChangePassword: true });
-    this.audit.record(ctx, 'utilizador.criar', user.id, { role: user.role });
-    return this.adminView(user);
+  async resetPassword(ctx, id, password) {
+    const target = this.db.users.get(id);
+    if (!target || target.passwordHash === '!') throw new NotFoundError();
+    const policy = this.hasher.policy(password);
+    if (policy.length) throw new ValidationError({ password: policy.join('; ') });
+    this.db.users.update(id, { passwordHash: await this.hasher.hash(password), passwordChangedAt: new Date().toISOString(), failedLogins: 0, lockedUntil: '' });
+    this.sessions.destroyAllFor(id);
+    this.audit.record(ctx, 'equipa.senha', id, {}, 'aviso');
+  }
+
+  remove(ctx, id) {
+    const target = this.db.users.get(id);
+    if (!target) throw new NotFoundError();
+    if (target.id === ctx.user.id || target.email === this.ownerEmail()) throw new ForbiddenError('Esta conta nao pode ser removida');
+    this.sessions.destroyAllFor(id);
+    this.db.users.remove(id);
+    this.audit.record(ctx, 'equipa.remover', id, { email: target.email }, 'aviso');
   }
 
   update(ctx, id, input) {
     const target = this.db.users.get(id);
     if (!target) throw new NotFoundError();
-    if (target.id === ctx.user.id && (input.role || input.status)) throw new ForbiddenError('Nao pode alterar a sua propria funcao ou estado');
+    if (target.email === this.ownerEmail() || (target.id === ctx.user.id && (input.role || input.status))) throw new ForbiddenError('Esta conta nao pode ser alterada');
     const patch = {};
-    if (input.role && User.roles.includes(input.role)) patch.role = input.role;
+    if (input.role && ['admin', 'moderador'].includes(input.role)) patch.role = input.role;
     if (input.status && ['ativo', 'suspenso'].includes(input.status)) patch.status = input.status;
     const user = this.db.users.update(id, patch);
     if (patch.status === 'suspenso' || patch.role) this.sessions.destroyAllFor(id);

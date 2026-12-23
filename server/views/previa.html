@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/b/portal.css?v={{version}}">
+</head>
+<body class="p previa">
+{{#if mode == "feed"}}
+<div class="wrap previa__feed">
+  <p class="srcs">Assim aparece no feed do portal (destaque e cartão normal)</p>
+  <div class="cg cg--2">{{#each cards}}{{> card}}{{/each}}</div>
+</div>
+{{else}}
+<article class="art art--{{a.journal}} frm--{{a.frame}}">
+  {{#if a.category}}<span class="art__tag">{{a.category.name}} · {{a.kindLabel}}</span>{{/if}}
+  <h1>{{a.title}}</h1>
+  {{#if a.subtitle}}<p class="art__sub">{{a.subtitle}}</p>{{/if}}
+  <div class="art__meta"><span>Por <b>{{#if a.author}}{{a.author.name}}{{else}}Redação{{/if}}</b></span><span>{{a.dateLabel}}</span><span>{{a.readingMinutes}} min de leitura</span><span class="verif">{{a.verificationLabel}}</span></div>
+  <figure class="art__fig"><img src="{{a.cover}}" alt="" width="960" height="540"></figure>
+  <div class="prose">{{{bodyHtml}}}</div>
+</article>
+{{/if}}
+</body>
+</html>

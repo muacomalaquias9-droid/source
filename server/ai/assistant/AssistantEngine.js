@@ -5,6 +5,7 @@ const Text = require('../../core/Text');
 const Calculator = require('./Calculator');
 const SmallTalk = require('./SmallTalk');
 const WebSearch = require('./WebSearch');
+const Knowledge = require('./Knowledge');
 
 class AssistantEngine {
   constructor(chat, ia, settings, config, logger) {
@@ -14,6 +15,7 @@ class AssistantEngine {
     this.calc = new Calculator();
     this.talk = new SmallTalk();
     this.web = new WebSearch(config, logger);
+    this.know = new Knowledge();
   }
 
   chunks(text) {
@@ -108,6 +110,8 @@ class AssistantEngine {
     if (calc) return { intent: 'calculo', text: calc.text, refs: [], confidence: 1, answered: true };
     const talk = this.talk.respond(norm, { userName: input.userName });
     if (talk) return { intent: 'conversa', text: talk, refs: [], confidence: 1, answered: true };
+    const fact = this.know.find(norm);
+    if (fact) return { intent: 'conhecimento', text: fact, refs: [], confidence: 0.9, answered: true };
     const base = this.chat.respond(input);
     const explicit = /\b(google|na web|na internet|pesquisa (na|no) |pesquisa online|search the web|search online)\b/.test(norm);
     const kbHit = (base.refs || []).some((r) => r.kind === 'conhecimento');
@@ -120,7 +124,7 @@ class AssistantEngine {
     try { composed = this.composeWeb(query, await this.web.search(query, input.lang || 'pt'), input.lang); } catch (e) { composed = null; }
     if (!composed) {
       if (base.answered) return base;
-      return { ...base, text: 'N\u00e3o consegui encontrar uma resposta fi\u00e1vel nem no O OLHO nem na web neste momento. Tenta reformular a pergunta com mais detalhe, ou volta a tentar daqui a pouco.' };
+      return { ...base, text: 'Ainda n\u00e3o tenho uma resposta segura para isso. Posso ajudar melhor se me deres mais contexto, por exemplo: de que pa\u00eds, \u00e0rea ou per\u00edodo falas? Entretanto, posso procurar not\u00edcias do portal sobre o tema, fazer contas, resumir um documento ou simplesmente conversar.' };
     }
     const siteRefs = base.answered ? base.refs.filter((r) => r.kind === 'artigo').slice(0, 2) : [];
     let text = composed.text;

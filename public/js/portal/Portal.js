@@ -185,11 +185,7 @@
       new FormData(form).forEach((v, k) => { d[k] = v; });
       btn.disabled = true;
       try {
-        if (form.dataset.form === 'login') {
-          await Http.post('/api/auth/entrar', { identifier: d.identifier, password: d.password });
-          const n = new URLSearchParams(location.search).get('next');
-          location.href = n && n.startsWith('/') && !n.startsWith('//') ? n : '/admin';
-        } else if (form.dataset.form === 'newsletter') {
+        if (form.dataset.form === 'newsletter') {
           await Http.post('/api/newsletter/subscrever', { name: d.name || '', email: d.email, topics: [], consent: d.consent === 'on' });
           if (ok) ok.hidden = false;
           form.reset();

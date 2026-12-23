@@ -6,7 +6,7 @@ Portal editorial com inteligencia propria, base de dados propria e zero dependen
 
     node server/index.js        # ou ./iniciar.sh  /  iniciar.bat
 
-O acesso de administracao vem apenas das variaveis de ambiente `ADMIN_EMAIL` e `ADMIN_SENHA` (nao ha palavra-passe na base de dados). Painel: `/admin`.
+O acesso de administracao vem apenas das variaveis de ambiente `ADMIN_EMAIL` e `ADMIN_SENHA` (nao ha palavra-passe na base de dados). Painel: `/cordenacao` (a rota antiga /admin nao existe; a pagina de entrada nao tem ligacao em nenhum sitio publico). O dono entra com as variaveis de ambiente; outros colaboradores (moderador ou administrador) sao criados em Equipa, com email e palavra-passe cifrada.
 
 A pagina `/` e o portal de noticias. Nao ha artigos de demonstracao: so a administracao publica. Para ficar online veja `DEPLOY.md`.
 
@@ -28,7 +28,7 @@ Recuperar acesso: `node scripts/reset-admin.js`. Copia manual: `node scripts/bac
 
 **Guarde a chave mestra e os backups**: sem ela a base de dados cifrada nao pode ser lida.
 
-SMTP (newsletter) configura-se em `/admin/definicoes`. Sem SMTP, as mensagens ficam em fila com estado `sem_smtp` e nunca sao dadas como enviadas.
+SMTP (newsletter) configura-se em `/cordenacao/definicoes`. Sem SMTP, as mensagens ficam em fila com estado `sem_smtp` e nunca sao dadas como enviadas.
 
 ## Arquitetura
 
@@ -45,7 +45,7 @@ URLs: artigo `/pagina=?ID`, seccao `/secao=?slug`, perfil `/perfil=?ID`.
 
 - O "O OLHO IA" e um motor de PLN local, nao um modelo de linguagem generativo: responde apenas com base nos artigos publicados e na base de conhecimento, e admite quando nao sabe.
 - Interface em 7 idiomas (pt, en, es, fr, de, zh, ar) e extensivel no painel; artigos so aparecem traduzidos se a traducao for fornecida.
-- As ilustracoes sao SVG procedurais; fotografias reais carregam-se em `/admin/media`.
+- As ilustracoes sao SVG procedurais; fotografias reais carregam-se em `/cordenacao/media`.
 - As fontes RSS iniciais vem **inativas** e os URLs devem ser testados no painel antes de ativar.
 - Nada e publicado sem aprovacao humana. Metricas de visitantes sao estimativas anonimas (sem cookies).
 - Uma copia de seguranca so vale depois de verificada (o painel mostra o estado).

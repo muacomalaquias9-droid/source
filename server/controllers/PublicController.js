@@ -14,9 +14,7 @@ class PublicController extends BaseController {
     r.get('/noticias', (ctx) => this.scopeList(ctx));
     r.get('/videos', (ctx) => this.videos(ctx));
     r.get('/pesquisa', (ctx) => this.search(ctx));
-    r.get('/ia', (ctx) => this.render(ctx, 'ia', {}, { title: 'O OLHO IA', noindex: true }));
-    r.get('/entrar', (ctx) => (ctx.user ? ctx.redirect('/admin') : this.render(ctx, 'entrar', {}, { title: 'Área reservada', noindex: true })));
-    r.get('/conta', (ctx) => ctx.redirect(ctx.user ? '/admin' : '/entrar'));
+    r.get('/ia', (ctx) => this.render(ctx, 'ia', {}, { title: 'OLHO 1.0', noindex: true }));
     r.get('/newsletter', (ctx) => this.newsletter(ctx));
     r.get('/newsletter/confirmar', (ctx) => this.confirm(ctx));
     r.get('/newsletter/cancelar', (ctx) => this.unsubscribe(ctx));
@@ -71,7 +69,7 @@ class PublicController extends BaseController {
   sitemapPage(ctx) {
     const cats = this.s.categories.list(ctx.lang).map((c) => '<li><a href="' + c.url + '">' + Text.escape(c.name) + '</a></li>').join('');
     const fixed = Object.entries(pages).map(([slug, p]) => '<li><a href="/' + slug + '">' + Text.escape(p.title) + '</a></li>').join('');
-    this.render(ctx, 'texto', { heading: 'Mapa do site', content: '<h2>Secções</h2><ul><li><a href="/">Início</a></li>' + cats + '<li><a href="/videos">Vídeos</a></li><li><a href="/noticias">Todas as notícias</a></li><li><a href="/ia">O OLHO IA</a></li><li><a href="/newsletter">Newsletter</a></li><li><a href="/publicidade">Publicidade</a></li></ul><h2>Informação</h2><ul>' + fixed + '</ul>' }, { title: 'Mapa do site' });
+    this.render(ctx, 'texto', { heading: 'Mapa do site', content: '<h2>Secções</h2><ul><li><a href="/">Início</a></li>' + cats + '<li><a href="/videos">Vídeos</a></li><li><a href="/noticias">Todas as notícias</a></li><li><a href="/ia">OLHO 1.0</a></li><li><a href="/newsletter">Newsletter</a></li><li><a href="/publicidade">Publicidade</a></li></ul><h2>Informação</h2><ul>' + fixed + '</ul>' }, { title: 'Mapa do site' });
   }
 
   pager(result, ctx, base) {

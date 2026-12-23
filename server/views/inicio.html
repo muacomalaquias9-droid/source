@@ -2,10 +2,10 @@
 {{> header}}
 {{#if hasNews}}
 <section class="sec sec--tight"><div class="wrap">
-  <div class="lead">
+  <div class="lead{{#if side}}{{else}} lead--solo{{/if}}">
     <div class="lead__main">{{#each main}}{{> card}}{{/each}}</div>
-    <div class="lead__side">{{#each side}}{{> card}}{{/each}}</div>
-    <div class="lead__list"><div class="sh"><h2 class="sh__t">Últimas</h2></div>{{#each latest}}<div class="li"><span class="li__n">{{@number}}</span><div><a class="li__t" href="{{url}}">{{title}}</a><small>{{dateLabel}}</small></div></div>{{/each}}</div>
+    {{#if side}}<div class="lead__side">{{#each side}}{{> card}}{{/each}}</div>{{/if}}
+    {{#if latest}}<div class="lead__list"><div class="sh"><h2 class="sh__t">Últimas</h2></div>{{#each latest}}<div class="li"><span class="li__n">{{@number}}</span><div><a class="li__t" href="{{url}}">{{title}}</a><small>{{dateLabel}}</small></div></div>{{/each}}</div>{{/if}}
   </div>
 </div></section>
 {{else}}
@@ -14,7 +14,7 @@
     <span class="kicker">Portal de notícias · Angola, África e mundo</span>
     <h1>Descodificar o presente, antecipar o futuro.</h1>
     <p class="lead0">Notícias, análises e reportagens em vídeo sobre segurança digital, inteligência artificial, direito, tecnologia, mineração, energia e geopolítica. Publicado e revisto pela redação.</p>
-    <div class="btnrow"><a class="btn" href="/ia">Perguntar ao O OLHO IA</a><a class="btn btn--ghost" href="/newsletter">Receber a newsletter</a></div>
+    <div class="btnrow"><a class="btn" href="/ia">Perguntar ao OLHO 1.0</a><a class="btn btn--ghost" href="/newsletter">Receber a newsletter</a></div>
   </div>
   <div class="hero0__art" aria-hidden="true"><span class="disc"></span><span class="disc2"></span><img class="city" src="/img/site/edificios.png" alt="" width="520" height="292"><img class="crowd" src="/img/site/multidao.png" alt="" width="640" height="186"></div>
 </div></section>
@@ -88,6 +88,6 @@
 </div></section>
 
 <section class="sec"><div class="wrap">
-  <div class="iapromo"><div><h2>Pergunte ao O OLHO IA</h2><p>Um assistente gratuito que conversa, explica e pesquisa. Envie documentos e imagens e peça um resumo.</p></div><a class="btn btn--light" href="/ia">Abrir o chat</a></div>
+  <div class="iapromo"><div><h2>Pergunte ao OLHO 1.0</h2><p>Um assistente gratuito que conversa, explica e pesquisa. Envie documentos e imagens e peça um resumo.</p></div><a class="btn btn--light" href="/ia">Abrir o chat</a></div>
 </div></section>
 {{> footer}}

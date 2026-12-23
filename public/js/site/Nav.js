@@ -1,5 +1,5 @@
 (function () {
-  const SKIP = /^\/(ia|api|admin|media|t|ilustracao|img|css|js|fontes|icones)(\/|$)|\.(xml|txt|json|svg|png|jpg|webp|pdf)$/;
+  const SKIP = /^\/(ia|api|cordenacao|media|t|ilustracao|img|css|js|fontes|icones)(\/|$)|\.(xml|txt|json|svg|png|jpg|webp|pdf)$/;
 
   class Nav {
     constructor() {

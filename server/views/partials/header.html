@@ -17,7 +17,7 @@
   <a href="/" class="{{#if page.path == "/"}}on{{/if}}">Início</a>
   {{#each page.categories}}<a href="{{url}}" class="{{#if active}}on{{/if}}">{{name}}</a>{{/each}}
   <a href="/videos" class="{{#if page.path == "/videos"}}on{{/if}}">Vídeos</a>
-  <a class="nav__ia" href="/ia">O OLHO IA</a>
+  <a class="nav__ia" href="/ia">OLHO 1.0</a>
 </div></nav>
 {{#if page.ticker}}<div class="ticker"><div class="wrap ticker__in"><b>Última hora</b><a href="{{page.ticker.url}}">{{page.ticker.title}}</a></div></div>{{/if}}
 <aside class="drawer" data-drawer hidden>
@@ -25,7 +25,7 @@
     <div class="drawer__head"><strong>{{page.siteName}}</strong><button class="iconbtn" type="button" data-act="menu" aria-label="Fechar">{{icon fechar}}</button></div>
     <a href="/">Início</a>
     {{#each page.categories}}<a href="{{url}}">{{name}}</a>{{/each}}
-    <a href="/videos">Vídeos</a><a href="/ia">O OLHO IA</a><a href="/newsletter">Newsletter</a>
+    <a href="/videos">Vídeos</a><a href="/ia">OLHO 1.0</a><a href="/newsletter">Newsletter</a>
     <a class="sub" href="/publicidade">Publicidade</a><a class="sub" href="/contacto">Contacto</a><a class="sub" href="/sobre">Sobre nós</a>
     <div class="drawer__lang">{{#each page.languages}}<button type="button" class="lang {{#if current}}on{{/if}}" data-lang="{{code}}">{{name}}</button>{{/each}}</div>
   </div>

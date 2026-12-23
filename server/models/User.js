@@ -2,7 +2,7 @@
 
 class User {
   static collection = 'users';
-  static roles = ['admin', 'editor', 'jornalista', 'leitor'];
+  static roles = ['admin', 'moderador', 'editor', 'jornalista', 'leitor'];
   static fields = {
     publicId: { type: 'string', required: true, unique: true },
     email: { type: 'string', required: true, unique: true, max: 160, pattern: /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/ },

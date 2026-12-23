@@ -41,7 +41,7 @@ test.after(async () => {
 
 test('paginas, assets, 404 e cabecalhos', async () => {
   const a = await instance();
-  for (const p of ['/', '/app', '/ia', '/entrar', '/videos']) {
+  for (const p of ['/', '/app', '/ia', '/videos']) {
     const r = await a.request('GET', p, undefined, { Accept: 'text/html' });
     assert.ok([200, 302].includes(r.status), p + ' ' + r.status);
   }

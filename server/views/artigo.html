@@ -1,6 +1,6 @@
 {{> head}}
 {{> header}}
-<article class="art" data-article="{{a.publicId}}" data-lang="{{a.language}}">
+<article class="art art--{{a.journal}} frm--{{a.frame}}" data-article="{{a.publicId}}" data-lang="{{a.language}}">
   {{#if preview}}<p class="srcs">Pré-visualização · estado: {{statusLabel}}</p>{{/if}}
   <nav class="crumbs" aria-label="Localização"><a href="/">Início</a>{{#if a.category}}<span>/</span><a href="{{a.category.url}}">{{a.category.name}}</a>{{/if}}</nav>
   {{#if a.category}}<span class="art__tag">{{a.category.name}} · {{a.kindLabel}}</span>{{/if}}
