@@ -12,7 +12,7 @@ class PageBuilder {
   }
 
   cards(list, lang) {
-    return list.map((c) => this.decorate(c, lang));
+    return list.map((c) => ({ ...this.decorate(c, lang), social: c.id ? this.s.social.summary(c.id) : null }));
   }
 
   ticker(lang) {

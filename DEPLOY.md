@@ -56,3 +56,13 @@ Editor e equipa: o editor de noticias tem blocos (titulos, citacoes, listas, cai
 Modelo de IA: OLHO 1.0, motor proprio no servidor (sem APIs de IA de terceiros), com base de conhecimento interna e pesquisa em fontes publicas da web.
 
 API propria do OLHO 1.0: em `/cordenacao/api` o administrador cria chaves (`olho_...`, guardadas apenas como hash) e qualquer aplicacao pode chamar `POST /api/v1/chat` com `Authorization: Bearer <chave>` e `{"message":"..."}`. `GET /api/v1/modelo` descreve o modelo. Limite: 60 pedidos por minuto por chave. Em IA > Conhecimento o administrador treina o modelo (entrada a entrada ou em massa, `pergunta | resposta`); as perguntas sem resposta aparecem em "Sem resposta" para serem ensinadas.
+
+## Versao com leitores, reaccoes e comentarios
+
+1. Vercel: o projecto precisa de um Upstash Redis ligado (KV_REST_API_URL e KV_REST_API_TOKEN) e de OLHO_CHAVE, ADMIN_EMAIL, ADMIN_SENHA e SITE_URL. Sem isto o site nao arranca.
+2. Publicar: `vercel --prod`. O vercel.json usa `estatico` como pasta publica vazia, para que todos os pedidos passem pelo servidor.
+3. Depois de publicar, abrir o painel e confirmar a mensagem "Base de dados ligada e a gravar".
+4. Confirmar que /package.json, /vercel.json, /.env e /index.html devolvem 404.
+5. Localmente a base de dados fica em `data/db`, com copia em `data/db/copia` actualizada a cada gravacao.
+
+Leitores: /entrar (criar conta) e /conta. Coordenacao: /cordenacao.

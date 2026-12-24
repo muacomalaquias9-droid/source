@@ -1,14 +1,13 @@
 </main>
 <footer class="foot">
-  <div class="foot__sky" aria-hidden="true"></div>
-  <div class="wrap">
-    <div class="foot__in">
-      <div class="foot__brand"><a class="logo" href="/"><span>{{page.siteName}}</span></a><p>{{page.slogan}}. Notícias publicadas e verificadas pela redação, sobre Angola, África e o mundo.</p></div>
+  <div>
+    <div class="wrap foot__in">
+      <div class="foot__brand"><a href="/"><img src="/logo-claro.svg" alt="{{page.siteName}}" width="160" height="49" draggable="false"></a><p>Descodificar o presente, antecipar o futuro. Notícias, análises e reportagens sobre Angola, África e o mundo, publicadas após revisão humana.</p></div>
       <div><h4>Secções</h4><ul>{{#each page.categories}}<li><a href="{{url}}">{{name}}</a></li>{{/each}}<li><a href="/videos">Vídeos</a></li></ul></div>
-      <div><h4>O portal</h4><ul><li><a href="/sobre">Sobre nós</a></li><li><a href="/politica-editorial">Política editorial</a></li><li><a href="/correcoes">Correções</a></li><li><a href="/publicidade">Publicidade</a></li><li><a href="/contacto">Contacto</a></li><li><a href="/ia">O OLHO IA</a></li><li><a href="/newsletter">Newsletter</a></li><li><a href="/rss.xml">RSS</a></li></ul></div>
-      <div><h4>Legal</h4><ul><li><a href="/termos-de-uso">Termos de uso</a></li><li><a href="/privacidade">Privacidade</a></li><li><a href="/cookies">Cookies</a></li><li><a href="/direitos-de-autor">Direitos de autor</a></li><li><a href="/aviso-legal">Aviso legal</a></li><li><a href="/acessibilidade">Acessibilidade</a></li><li><a href="/mapa-do-site">Mapa do site</a></li></ul></div>
+      <div><h4>O portal</h4><ul><li><a href="/sobre">Sobre nós</a></li><li><a href="/politica-editorial">Política editorial</a></li><li><a href="/correcoes">Correções</a></li><li><a href="/publicidade">Publicidade</a></li><li><a href="/contacto">Contacto</a></li><li><a href="/ia">OLHO 1.0</a></li><li><a href="/entrar">Entrar ou criar conta</a></li><li><a href="/newsletter">Newsletter</a></li><li><a href="/rss.xml">RSS</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="/termos-de-uso">Termos de uso</a></li><li><a href="/leis">Legislação aplicável</a></li><li><a href="/comunidade">Regras da comunidade</a></li><li><a href="/privacidade">Privacidade</a></li><li><a href="/cookies">Cookies</a></li><li><a href="/direitos-de-autor">Direitos de autor</a></li><li><a href="/aviso-legal">Aviso legal</a></li><li><a href="/acessibilidade">Acessibilidade</a></li><li><a href="/mapa-do-site">Mapa do site</a></li></ul></div>
     </div>
-    <div class="foot__bar"><span>© {{page.year}} {{page.siteName}}. Todos os direitos reservados. Criado por Isaac Muaco.</span><span><button type="button" data-ck="open">Preferências de cookies</button></span></div>
+    <div class="wrap foot__bar"><span>© {{page.year}} {{page.siteName}}. Todos os direitos reservados. Projecto e autoria: Márcio Tchimbela. Desenvolvimento: Isaac Muaco.</span><span><button type="button" data-ck="open">Preferências de cookies</button></span></div>
   </div>
 </footer>
 <div class="ck" data-ck-banner hidden role="dialog" aria-label="Cookies">

@@ -19,5 +19,20 @@
   {{#if sources}}<section class="srcs"><h2>Fontes</h2><ul>{{#each sources}}<li><a href="{{url}}" rel="noopener nofollow" target="_blank">{{name}}</a> <small>{{host}}</small></li>{{/each}}</ul></section>{{/if}}
   <div class="shares"><b>Partilhar</b>{{#each share}}<a href="{{url}}" target="_blank" rel="noopener" aria-label="{{name}}">{{#if icon == "facebook"}}{{icon facebook}}{{/if}}{{#if icon == "x"}}{{icon x}}{{/if}}{{#if icon == "whatsapp"}}{{icon whatsapp}}{{/if}}{{#if icon == "linkedin"}}{{icon linkedin}}{{/if}}</a>{{/each}}<button type="button" data-act="copy" aria-label="Copiar ligação">{{icon ligacao}}</button></div>
 </article>
+{{#if preview}}{{else}}
+<section class="social" data-social="{{a.publicId}}">
+  <h2 class="sh__t">A sua reacção</h2>
+  <div class="reacts"><button class="react" type="button" data-react="gosto"><i>👍</i>Gosto <b>0</b></button><button class="react" type="button" data-react="amei"><i>❤️</i>Adoro <b>0</b></button><button class="react" type="button" data-react="uau"><i>😮</i>Uau <b>0</b></button><button class="react" type="button" data-react="apoio"><i>👏</i>Apoio <b>0</b></button><button class="react" type="button" data-react="triste"><i>😢</i>Triste <b>0</b></button></div>
+  <p class="hint2">Uma reacção por dispositivo.</p>
+  <div class="cm">
+    <div class="sh"><h2 class="sh__t">Comentários <span data-cm-count>0</span></h2></div>
+    {{#if a.allowComments}}
+    {{#if page.user}}<form class="cm__form" data-cm-form><textarea name="text" maxlength="1200" required placeholder="Escreva o seu comentário" aria-label="Comentário"></textarea><p class="err" data-error hidden></p><p class="ok" data-ok hidden>Comentário enviado para aprovação.</p><button class="btn btn--sm" type="submit">Publicar comentário</button></form>
+    {{else}}<p><a class="btn btn--sm" href="/entrar">Entrar para comentar</a></p>{{/if}}
+    {{else}}<p class="hint2">Os comentários estão fechados nesta publicação.</p>{{/if}}
+    <div data-cm-list></div>
+  </div>
+</section>
+{{/if}}
 {{#if related}}<section class="rel"><div class="wrap"><div class="sh"><h2 class="sh__t">Leia também</h2></div><div class="cg cg--3">{{#each related}}{{> card}}{{/each}}</div></div></section>{{/if}}
 {{> footer}}

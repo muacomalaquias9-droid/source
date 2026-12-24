@@ -1,4 +1,4 @@
-@font-face{font-family:"DM Sans";src:url("/fontes/DMSans.ttf") format("truetype");font-weight:100 1000;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url("/fontes/Inter-Regular.otf") format("opentype");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:"Inter";src:url("/fontes/Inter-Medium.otf") format("opentype");font-weight:500;font-style:normal;font-display:swap}@font-face{font-family:"Inter";src:url("/fontes/Inter-SemiBold.otf") format("opentype");font-weight:600;font-style:normal;font-display:swap}@font-face{font-family:"Inter";src:url("/fontes/Inter-Bold.otf") format("opentype");font-weight:700;font-style:normal;font-display:swap}@font-face{font-family:"Inter";src:url("/fontes/Inter-ExtraBold.otf") format("opentype");font-weight:800;font-style:normal;font-display:swap}
 
 :root{
   --bg:#f3f5fb;--bg2:#ffffff;--bg3:#f3f5f8;--line:#e6e9ef;
@@ -7,8 +7,8 @@
   --ok:#1faa72;--er:#e5484d;--in:#4f6bed;--wa:#d9890b;
   --r:20px;--r2:12px;
   --sh:0 1px 2px rgba(20,24,31,.04),0 8px 24px rgba(20,24,31,.06);
-  --ft:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --fs:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --ft:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --fs:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --fm:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
 html[data-theme="escuro"]{

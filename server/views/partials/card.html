@@ -3,6 +3,6 @@
   <div class="c__b">
     <h3 class="c__t"><a href="{{url}}">{{title}}</a></h3>
     {{#if summary}}<p class="c__s">{{summary}}</p>{{/if}}
-    <p class="c__m">{{dateLabel}} · {{readingMinutes}} min</p>
+    <p class="c__m">{{dateLabel}} · {{readingMinutes}} min{{#if social.likes}} · {{social.likes}} reacções{{/if}}{{#if social.replies}} · {{social.replies}} comentários{{/if}}</p>
   </div>
 </article>

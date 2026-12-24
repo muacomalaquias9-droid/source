@@ -1,9 +1,5 @@
 {{> head}}
 {{> header}}
-<div class="wrap">
-  <header class="profile"><span class="avatar avatar--xl" data-bg="{{p.avatarColor}}">{{p.initial}}</span>
-    <div><h1>{{p.name}}</h1>{{#if p.headline}}<p class="profile__head">{{p.headline}}</p>{{/if}}{{#if p.bio}}<p>{{p.bio}}</p>{{/if}}<small>{{t "profile.member_since"}} {{p.sinceLabel}} · <span class="mono">{{p.url}}</span></small></div></header>
-  <h2 class="block__t">{{t "profile.articles"}}</h2>
-  {{#if articles}}<div class="cards cards--3">{{#each articles}}{{> card}}{{/each}}</div>{{else}}<div class="empty"><p>{{t "search.none"}}</p></div>{{/if}}
-</div>
+<section class="phead"><div class="wrap who"><span class="ava ava--lg">{{who.initial}}</span><div><h1>{{who.name}}</h1><p>Membro desde {{who.since}}{{#if who.own}} · <a href="/conta">Gerir conta</a>{{/if}}</p></div></div></section>
+<div class="doc">{{#if who.bio}}<p>{{who.bio}}</p>{{/if}}<h2>Comentários recentes</h2>{{#if hasActivity}}{{#each activity}}<div class="li"><div><a class="li__t" href="{{url}}">{{title}}</a><p>{{text}}</p><small>{{date}}</small></div></div>{{/each}}{{else}}<p>Ainda não há comentários.</p>{{/if}}</div>
 {{> footer}}

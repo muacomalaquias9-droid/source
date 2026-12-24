@@ -68,7 +68,7 @@ class Application {
         if (ctx.method === 'OPTIONS') { ctx.noContent(); return; }
       }
       if (!['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(ctx.method)) throw new AppError(405, 'metodo', 'Metodo nao permitido');
-      if (ctx.path.startsWith('/js/admin/') || ctx.path === '/css/admin.css') {
+      if (this.static.restricted(ctx.path)) {
         const early = this.sessions.load(ctx);
         if (!early || !['admin', 'moderador'].includes(early.user.role)) throw new AppError(404, 'nao_encontrado', 'Pagina nao encontrada');
       }
@@ -80,6 +80,7 @@ class Application {
       const route = this.router.match(ctx.method, ctx.path);
       if (!route) throw new AppError(404, 'nao_encontrado', 'Pagina nao encontrada');
       ctx.params = route.params;
+      if (this.unsafe.has(ctx.method)) this.durable(res);
       if (this.unsafe.has(ctx.method) && v1) await ctx.readBody();
       else if (this.unsafe.has(ctx.method)) {
         if (!this.checkOrigin(ctx)) throw new AppError(403, 'origem', 'Origem do pedido nao permitida');
@@ -94,6 +95,37 @@ class Application {
     } catch (err) {
       this.fail(ctx, err);
     }
+  }
+
+  durable(res) {
+    const writeHead = res.writeHead.bind(res);
+    const end = res.end.bind(res);
+    let head = null;
+    let done = false;
+    const write = res.write.bind(res);
+    let streaming = false;
+    res.writeHead = (...args) => { head = args; return res; };
+    res.write = (...args) => {
+      if (!streaming && head) writeHead(...head);
+      streaming = true;
+      return write(...args);
+    };
+    res.end = (...args) => {
+      if (done) return res;
+      done = true;
+      const refuse = () => {
+        if (streaming) { end(); return; }
+        const body = JSON.stringify({ ok: false, erro: { codigo: 'gravacao', mensagem: 'Os dados nao foram gravados na base de dados. Tente novamente.' } });
+        writeHead(503, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': Buffer.byteLength(body) });
+        end(body);
+      };
+      Promise.resolve(this.db.commit()).then((failed) => {
+        if (failed && failed.length) { refuse(); return; }
+        if (head && !streaming) writeHead(...head);
+        end(...args);
+      }, refuse);
+      return res;
+    };
   }
 
   fail(ctx, err) {

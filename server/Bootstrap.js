@@ -64,6 +64,7 @@ class Bootstrap {
     s.apiKeys = new (require('./services/ApiKeyService'))(s);
     s.articles = new (require('./services/ArticleService'))(s);
     s.comments = new (require('./services/CommentService'))(s);
+    s.social = new (require('./services/SocialService'))(s);
     s.seo = new (require('./services/SeoService'))(s.config, s.settings, s.db, s.articles, s.categories);
     s.analytics = new (require('./services/AnalyticsService'))(s.db, s.vault, s.settings);
     s.media = new (require('./services/MediaService'))(s);
@@ -95,9 +96,9 @@ class Bootstrap {
     const s = this.s;
     s.worker = new Worker(s.queue, this.jobHandlers(), s.logger, 2);
     s.scheduler = new Scheduler(s);
-    s.app = new Application({ config: s.config, logger: s.logger, limiter: s.limiter, sessions: s.sessions, headers: new SecurityHeaders(s.config), views: s.views, i18n: s.translations });
+    s.app = new Application({ db: s.db, config: s.config, logger: s.logger, limiter: s.limiter, sessions: s.sessions, headers: new SecurityHeaders(s.config), views: s.views, i18n: s.translations });
     s.app.pageData = (ctx, meta) => s.pages.build(ctx, meta);
-    const controllers = ['Public', 'Auth', 'Content', 'Chat', 'Realtime', 'Seo', 'Admin', 'Newsroom', 'AiAdmin', 'Source', 'NewsletterAdmin', 'MediaAdmin', 'AnalyticsAdmin', 'Api', 'Cron'];
+    const controllers = ['Public', 'Auth', 'Content', 'Chat', 'Realtime', 'Seo', 'Admin', 'Newsroom', 'AiAdmin', 'Source', 'NewsletterAdmin', 'MediaAdmin', 'AnalyticsAdmin', 'Api', 'Cron', 'Reader'];
     s.app.mount(controllers.map((name) => new (require('./controllers/' + name + 'Controller'))(s)));
     return s.app;
   }

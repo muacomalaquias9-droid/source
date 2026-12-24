@@ -91,7 +91,7 @@
           await this.api.post('/api/admin/artigos/' + a.id + '/acao', body);
           this.refresh();
         }, act === 'publicar' ? '' : 'ghost')));
-        acts.appendChild(this.button('remover', async () => {
+        acts.appendChild(this.button('eliminar', async () => {
           if (!confirm('Remover esta publica\u00e7\u00e3o de forma definitiva?')) return;
           await this.api.del('/api/admin/artigos/' + a.id);
           window.toast.ok('Publica\u00e7\u00e3o removida');

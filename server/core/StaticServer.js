@@ -4,15 +4,17 @@ const path = require('node:path');
 const zlib = require('node:zlib');
 const crypto = require('node:crypto');
 
+const css = (names) => names.map((n) => 'css/' + n + '.css');
+const js = (names) => names.map((n) => 'js/' + n + '.js');
+
 const SETS = {
-  'portal.css': ['css/portal.css'],
-  'portal.js': ['js/portal/Portal.js'],
-  'entrar.js': ['js/portal/Entrar.js'],
-  'app.css': ['base', 'layout', 'components', 'article', 'chat', 'glass', 'splash'].map((n) => 'css/' + n + '.css'),
-  'landing.css': ['base', 'layout', 'components', 'article', 'chat', 'glass', 'splash', 'landing'].map((n) => 'css/' + n + '.css'),
-  'ia.css': ['base', 'components', 'glass', 'splash', 'ia'].map((n) => 'css/' + n + '.css'),
-  'auth.css': ['base', 'layout', 'components', 'chat', 'glass', 'splash', 'auth'].map((n) => 'css/' + n + '.css'),
-  'site.js': ['core/Api', 'core/I18n', 'core/Theme', 'core/Toast', 'core/Realtime', 'site/Shell', 'site/Lens', 'site/Nav', 'site/Search', 'site/ChatApp', 'site/Beacon', 'site/Forms', 'site/Comments', 'site/Article', 'site/Account', 'site/Feed', 'site/main'].map((n) => 'js/' + n + '.js')
+  'e1': { type: 'css', files: css(['portal']) },
+  'm1': { type: 'js', files: js(['portal/Portal', 'portal/Social']) },
+  'm2': { type: 'js', files: js(['portal/Entrar']) },
+  'e2': { type: 'css', files: css(['base', 'components', 'glass', 'splash', 'ia']) },
+  'm3': { type: 'js', files: js(['core/Api', 'core/I18n', 'core/Theme', 'core/Toast', 'core/Realtime', 'site/Shell', 'site/Lens', 'site/Nav', 'site/Search', 'site/ChatApp', 'site/Beacon', 'site/Forms', 'site/Comments', 'site/Article', 'site/Account', 'site/Feed', 'site/main']) },
+  'x1': { type: 'css', staff: true, files: css(['base', 'components', 'admin']) },
+  'x2': { type: 'js', staff: true, files: js(['core/Api', 'core/Theme', 'core/Toast', 'core/Realtime', 'admin/Dom', 'admin/Modal', 'admin/Charts', 'admin/views/BaseView', 'admin/views/DashboardView', 'admin/views/ArticlesView', 'admin/BlockEditor', 'admin/views/EditorView', 'admin/views/TeamView', 'admin/views/ApiView', 'admin/views/AiView', 'admin/views/SourcesView', 'admin/views/NewsletterView', 'admin/views/MediaView', 'admin/views/AnalyticsView', 'admin/views/CategoriesView', 'admin/views/SettingsView', 'admin/views/LanguagesView', 'admin/views/BackupsView', 'admin/views/AuditView', 'admin/App']) }
 };
 
 class StaticServer {
@@ -24,29 +26,34 @@ class StaticServer {
     this.types = {
       '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml',
       '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon',
-      '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.webmanifest': 'application/manifest+json', '.json': 'application/json; charset=utf-8',
+      '.woff2': 'font/woff2', '.otf': 'font/otf', '.ttf': 'font/ttf', '.webmanifest': 'application/manifest+json', '.json': 'application/json; charset=utf-8',
       '.html': 'text/html; charset=utf-8', '.txt': 'text/plain; charset=utf-8'
     };
-    this.prefixes = ['/css/', '/js/', '/icones/', '/fontes/', '/img/', '/ilustracoes/'];
-    this.roots = new Set(['/favicon.svg', '/manifest.webmanifest', '/logo.svg', '/apple-touch-icon.png']);
+    this.prefixes = ['/icones/', '/fontes/', '/img/', '/ilustracoes/'];
+    this.roots = new Set(['/favicon.svg', '/manifest.webmanifest', '/logo.svg', '/logo-claro.svg', '/apple-touch-icon.png']);
     this.build();
     StaticServer.current = this;
   }
 
   build() {
     const hash = crypto.createHash('sha1');
-    for (const [name, files] of Object.entries(SETS)) {
-      const raw = Buffer.from(files.map((f) => fs.readFileSync(path.join(this.root, f), 'utf8')).join(name.endsWith('.js') ? '\n;\n' : '\n'));
+    for (const [name, set] of Object.entries(SETS)) {
+      const raw = Buffer.from(set.files.map((f) => fs.readFileSync(path.join(this.root, f), 'utf8')).join(set.type === 'js' ? '\n;\n' : '\n'));
       hash.update(raw);
-      this.bundles.set('/b/' + name, { raw, gz: zlib.gzipSync(raw, { level: 9 }), type: name.endsWith('.js') ? this.types['.js'] : this.types['.css'] });
+      this.bundles.set('/b/' + name, { raw, gz: zlib.gzipSync(raw, { level: 9 }), staff: !!set.staff, type: set.type === 'js' ? this.types['.js'] : this.types['.css'] });
     }
     this.version = hash.digest('hex').slice(0, 10);
+  }
+
+  restricted(urlPath) {
+    const b = this.bundles.get(urlPath);
+    return !!b && b.staff;
   }
 
   serveBundle(ctx) {
     const b = this.bundles.get(ctx.path);
     if (!b) return false;
-    const headers = { 'Content-Type': b.type, 'Cache-Control': 'public, max-age=31536000, immutable', Vary: 'Accept-Encoding' };
+    const headers = { 'Content-Type': b.type, 'Cache-Control': b.staff ? 'private, no-store' : 'public, max-age=31536000, immutable', Vary: 'Accept-Encoding' };
     if (/\bgzip\b/.test(ctx.header('accept-encoding'))) {
       ctx.sent = true;
       ctx.res.writeHead(200, { ...headers, 'Content-Encoding': 'gzip', 'Content-Length': b.gz.length });

@@ -18,7 +18,7 @@
         { label: 'Origem', render: (r) => r.origin === 'ia' ? this.pill('IA (rascunho)', 'in') : 'Humana' },
         { label: 'Seccao', key: 'category' }, { label: 'Autor', key: 'author' }, { label: 'Vistas', key: 'views' },
         { label: 'Atualizado', render: (r) => window.Dom.date(r.updatedAt) },
-        { label: '', render: (r) => h('span', { class: 'bar' }, r.status === 'publicado' ? h('a', { href: r.url, target: '_blank', rel: 'noopener', text: 'Ver' }) : null, h('button', { class: 'linklike', type: 'button', onclick: async () => { if (!confirm('Remover "' + r.title + '"?')) return; await this.api.del('/api/admin/artigos/' + r.id); window.toast.ok('Removida'); this.refresh(); } }, 'Remover')) }
+        { label: '', render: (r) => h('span', { class: 'bar' }, r.status === 'publicado' ? h('a', { href: r.url, target: '_blank', rel: 'noopener', text: 'Ver' }) : null, h('button', { class: 'linklike linklike--danger', type: 'button', onclick: async () => { if (!confirm('Eliminar "' + r.title + '" de forma definitiva?')) return; try { await this.api.del('/api/admin/artigos/' + r.id); window.toast.ok('Publicacao eliminada'); this.refresh(); } catch (e) { window.toast.err ? window.toast.err(e.message) : alert(e.message); } } }, 'Eliminar')) }
       ], list.items)));
       const p = this.pager(list.page, list.pages, (n) => { this.q.page = n; this.refresh(); });
       if (p) root.appendChild(p);

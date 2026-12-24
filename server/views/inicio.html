@@ -8,86 +8,88 @@
     {{#if latest}}<div class="lead__list"><div class="sh"><h2 class="sh__t">Últimas</h2></div>{{#each latest}}<div class="li"><span class="li__n">{{@number}}</span><div><a class="li__t" href="{{url}}">{{title}}</a><small>{{dateLabel}}</small></div></div>{{/each}}</div>{{/if}}
   </div>
 </div></section>
-{{else}}
-<section class="hero0"><div class="wrap hero0__in">
-  <div class="hero0__txt">
-    <span class="kicker">Portal de notícias · Angola, África e mundo</span>
-    <h1>Descodificar o presente, antecipar o futuro.</h1>
-    <p class="lead0">Notícias, análises e reportagens em vídeo sobre segurança digital, inteligência artificial, direito, tecnologia, mineração, energia e geopolítica. Publicado e revisto pela redação.</p>
-    <div class="btnrow"><a class="btn" href="/ia">Perguntar ao OLHO 1.0</a><a class="btn btn--ghost" href="/newsletter">Receber a newsletter</a></div>
-  </div>
-  <div class="hero0__art" aria-hidden="true"><span class="disc"></span><span class="disc2"></span><img class="city" src="/img/site/edificios.png" alt="" width="520" height="292"><img class="crowd" src="/img/site/multidao.png" alt="" width="640" height="186"></div>
-</div></section>
+{{#each blocks}}<section class="sec sec--tight"><div class="wrap"><div class="sh"><h2 class="sh__t">{{name}}</h2><a class="sh__more" href="{{url}}">Ver tudo</a></div><div class="cg cg--4">{{#each items}}{{> card}}{{/each}}</div></div></section>{{/each}}
+{{#if hasVideos}}<section class="sec sec--tight sec--soft"><div class="wrap"><div class="sh"><h2 class="sh__t">Vídeos</h2><a class="sh__more" href="/videos">Ver todos</a></div><div class="cg cg--4">{{#each videos}}{{> card}}{{/each}}</div></div></section>{{/if}}
+{{#if hasMostRead}}<section class="sec sec--tight"><div class="wrap"><div class="sh"><h2 class="sh__t">Mais lidas</h2></div>{{#each mostRead}}{{> row}}{{/each}}</div></section>{{/if}}
 {{/if}}
+
+<section class="hero"><div class="wrap hero__in">
+  <div>
+    <span class="kicker">Portal de notícias · Angola, África e mundo</span>
+    <h1>Descodificar o presente, <em>antecipar o futuro.</em></h1>
+    <p class="hero__lead">O OLHO é um portal especializado em segurança digital, inteligência artificial, direito, tecnologia, mineração, energia e geopolítica. Não se limita a repetir notícias: acompanha, verifica, explica e acrescenta valor.</p>
+    <div class="btnrow"><a class="btn" href="/noticias">Ler as notícias</a><a class="btn btn--ghost" href="/entrar">Criar conta grátis</a></div>
+    <div class="hero__facts"><div><b>7</b><span>áreas editoriais</span></div><div><b>{{stats.languages}}</b><span>idiomas</span></div><div><b>15</b><span>dias entre newsletters</span></div></div>
+  </div>
+  <div class="stage" aria-hidden="true">
+    <img class="stk s-hero1" src="/img/autocolantes/cidade.webp" alt="" loading="lazy" draggable="false"><img class="stk s-hero2" src="/img/autocolantes/ondas.webp" alt="" loading="lazy" draggable="false"><img class="stk s-hero3" src="/img/autocolantes/equipa.webp" alt="" loading="lazy" draggable="false"><img class="stk s-p1" src="/img/autocolantes/papel1.webp" alt="" loading="lazy" draggable="false"><img class="stk s-p2" src="/img/autocolantes/papel2.webp" alt="" loading="lazy" draggable="false"><img class="stk s-p3" src="/img/autocolantes/papel3.webp" alt="" loading="lazy" draggable="false">
+  </div>
+</div></section>
 
 {{#if hasNews}}{{else}}
-<section class="sec"><div class="wrap">
+<section class="sec sec--tight"><div class="wrap">
   <div class="sh"><h2 class="sh__t">Últimas notícias</h2></div>
   <div class="ghost"><div class="ghost__c"><i></i><b></b><b></b></div><div class="ghost__c"><i></i><b></b><b></b></div><div class="ghost__c"><i></i><b></b><b></b></div><div class="ghost__c"><i></i><b></b><b></b></div>
-    <p class="ghost__note">Ainda não há publicações. As notícias e os vídeos aparecem aqui assim que a administração os publicar.</p></div>
+    <p class="ghost__note">Ainda não há publicações. As notícias e os vídeos aparecem aqui assim que a coordenação os publicar.</p></div>
 </div></section>
 {{/if}}
 
-{{#each blocks}}
-<section class="sec sec--tight"><div class="wrap">
-  <div class="sh"><h2 class="sh__t">{{name}}</h2><a class="sh__more" href="{{url}}">Ver tudo</a></div>
-  <div class="cg cg--4">{{#each items}}{{> card}}{{/each}}</div>
+<section class="sec sec--soft" id="areas"><div class="wrap">
+  <div class="head2"><span class="kicker">Áreas editoriais</span><h2>Sete temas que estão a redesenhar o presente</h2><p>Cada área junta notícias, reportagens, entrevistas, análises e opinião, com prioridade para Angola e África no contexto internacional.</p></div>
+  <div class="grid grid--4"><article class="box area"><span class="box__ico">{{icon escudo}}</span><h3>Segurança Digital e Cibersegurança</h3><p>Ataques, fraudes, vulnerabilidades e a defesa de cidadãos, empresas e instituições.</p><ul><li>Fraude por telefone e engenharia social</li><li>Protecção de contas, redes e dispositivos</li><li>Incidentes e infra-estruturas críticas</li></ul></article><article class="box area"><span class="box__ico">{{icon chip}}</span><h3>Inteligência Artificial</h3><p>O que a IA já faz, o que promete e o que exige de quem a usa e regula.</p><ul><li>Modelos, assistentes e automação</li><li>Impacto no emprego e na educação</li><li>Ética, transparência e desinformação</li></ul></article><article class="box area"><span class="box__ico">{{icon balanca}}</span><h3>Direito Digital e Protecção de Dados</h3><p>Os direitos das pessoas num mundo de registos, plataformas e algoritmos.</p><ul><li>Lei de Protecção de Dados Pessoais</li><li>Crimes informáticos e prova digital</li><li>Comércio electrónico e consumidor</li></ul></article><article class="box area"><span class="box__ico">{{icon raio}}</span><h3>Tecnologia e Inovação</h3><p>Startups, conectividade, serviços digitais e ciência aplicada.</p><ul><li>Telecomunicações e acesso à internet</li><li>Empreendedorismo e financiamento</li><li>Modernização dos serviços públicos</li></ul></article><article class="box area"><span class="box__ico">{{icon picareta}}</span><h3>Mineração e Recursos Minerais</h3><p>Diamantes, minerais críticos, concessões e desenvolvimento local.</p><ul><li>Minerais da transição energética</li><li>Investimento e concessões</li><li>Ambiente e comunidades</li></ul></article><article class="box area"><span class="box__ico">{{icon chama}}</span><h3>Petróleo, Gás e Energia</h3><p>Produção, preços, refinação, renováveis e o orçamento das famílias e do Estado.</p><ul><li>Mercado do petróleo e do gás</li><li>Refinação e combustíveis</li><li>Electricidade e energias renováveis</li></ul></article><article class="box area"><span class="box__ico">{{icon globo}}</span><h3>Geopolítica e Relações Internacionais</h3><p>As alianças, rotas e disputas que mudam a vida em Angola e em África.</p><ul><li>SADC, União Africana e CEEAC</li><li>Corredores logísticos e comércio</li><li>Grandes potências e tecnologia</li></ul></article><a class="box area" href="/noticias"><span class="box__ico">{{icon registo}}</span><h3>Todas as publicações</h3><p>Veja tudo o que a redacção publicou, por âmbito: Angola, África e Internacional.</p><span class="area__more">Abrir notícias</span></a></div>
 </div></section>
-{{/each}}
 
-{{#if hasVideos}}
-<section class="sec band band--dark"><div class="wrap">
-  <div class="sh"><h2 class="sh__t">Vídeos</h2><a class="sh__more" href="/videos">Ver todos</a></div>
-  <div class="cg cg--4">{{#each videos}}{{> card}}{{/each}}</div>
+<section class="sec"><div class="wrap split">
+  <div class="art-stk"><img class="" src="/img/autocolantes/redacao.webp" alt="" loading="lazy" draggable="false"></div>
+  <div><span class="kicker">Como trabalhamos</span><h2>Informação com método, não apenas com pressa</h2><p>Publicar depressa só vale a pena quando se publica bem. Cada texto passa por um percurso claro antes de chegar ao leitor.</p>
+    <ul class="ticks"><li>Fontes identificadas no próprio artigo</li><li>Grau de verificação visível: confirmado, alegação, análise, opinião ou por verificar</li><li>Opinião separada da informação</li><li>Correcções assinaladas e direito de resposta</li><li>Respeito pelos direitos de autor e pela privacidade</li></ul></div>
 </div></section>
-{{/if}}
+
+<section class="sec sec--soft"><div class="wrap">
+  <div class="head2"><span class="kicker">Formatos</span><h2>Muito mais do que títulos</h2><p>Escolhemos o formato que melhor explica cada assunto.</p></div>
+  <div class="grid grid--3"><div class="box"><h3>Notícia</h3><p>O essencial do que aconteceu, com data, fontes e grau de verificação.</p></div><div class="box"><h3>Reportagem</h3><p>Trabalho de terreno, com contexto, vozes e imagens.</p></div><div class="box"><h3>Entrevista</h3><p>Quem decide, investiga ou é afectado, em discurso directo.</p></div><div class="box"><h3>Análise</h3><p>O que significa um acontecimento e o que pode vir a seguir.</p></div><div class="box"><h3>Artigo de opinião</h3><p>Pontos de vista assinados e claramente separados da informação.</p></div><div class="box"><h3>Conteúdo especializado</h3><p>Explicadores e dossiês sobre temas técnicos, em linguagem simples.</p></div></div>
+</div></section>
+
+<section class="sec sec--dark"><div class="wrap split split--rev">
+  <div class="art-stk"><img class="r tall" src="/img/autocolantes/especialista.webp" alt="" loading="lazy" draggable="false"></div>
+  <div><span class="kicker">OLHO 1.0</span><h2>O assistente editorial do portal</h2><p>Ajuda a redacção a acompanhar a actualidade e responde a perguntas dos leitores no chat. Trabalha como apoio e nunca substitui a decisão humana.</p><div class="btnrow ticks"><a class="btn" href="/ia">Abrir o chat</a></div></div>
+</div><div class="wrap sec--tight"><div class="grid grid--3"><div class="box"><h3>Recolhe</h3><p>Acompanha as fontes nacionais e internacionais que a administração autorizar.</p></div><div class="box"><h3>Classifica</h3><p>Organiza cada item por área editorial e prioridade.</p></div><div class="box"><h3>Detecta repetidos</h3><p>Junta versões da mesma notícia para evitar duplicações.</p></div><div class="box"><h3>Identifica tendências</h3><p>Sugere temas de reportagem nas áreas do portal.</p></div><div class="box"><h3>Propõe textos</h3><p>Prepara título, resumo e estrutura, com indicação das fontes.</p></div><div class="box"><h3>Espera pela redacção</h3><p>Nada é publicado sem validação editorial humana.</p></div></div></div></section>
 
 <section class="sec"><div class="wrap">
-  <div class="sh"><h2 class="sh__t">Secções</h2></div>
-  <div class="tiles">{{#each sections}}<a class="tile" href="{{url}}"><img src="{{img}}" alt="" loading="lazy" width="400" height="500" draggable="false"><span class="tile__b"><h3>{{name}}</h3><p>{{description}}</p></span></a>{{/each}}</div>
+  <div class="head2"><span class="kicker">A comunidade</span><h2>Leia, reaja e participe</h2><p>O portal é aberto a todos. Quem quiser conversar cria uma conta e passa a ter o seu próprio perfil.</p></div>
+  <div class="grid grid--3 steps"><div class="box"><h3>Reaja em tempo real</h3><p>Gosto, adoro, surpreende, apoio ou triste. Uma reacção por dispositivo, contada para todos.</p></div><div class="box"><h3>Crie a sua conta</h3><p>Nome, e-mail e palavra-passe. Gere o perfil, muda a palavra-passe ou apaga tudo quando quiser.</p></div><div class="box"><h3>Comente com respeito</h3><p>Os comentários aparecem na hora e seguem as <a href="/comunidade">regras da comunidade</a>.</p></div></div>
 </div></section>
 
-{{#if hasMostRead}}
-<section class="sec sec--tight"><div class="wrap"><div class="sh"><h2 class="sh__t">Mais lidas</h2></div>{{#each mostRead}}{{> row}}{{/each}}</div></section>
-{{/if}}
-
-<section class="sec band band--soft"><div class="wrap split">
-  <div>
-    <span class="kicker">Sobre o portal</span>
-    <h2>Um portal feito para quem quer perceber o que está a mudar.</h2>
-    <p>O OLHO reúne notícias, análise e vídeo num só sítio. Cada publicação é revista pela administração antes de sair e indica o grau de verificação da informação.</p>
-    <p>Sem registo, sem anúncios intrusivos e com respeito pela sua privacidade.</p>
-    <div class="stats"><div><b>{{stats.sections}}</b><span>secções editoriais</span></div><div><b>{{stats.languages}}</b><span>idiomas</span></div><div><b>100%</b><span>revisão humana</span></div></div>
-    <div class="btnrow"><a class="btn" href="/sobre">Conhecer o O OLHO</a><a class="btn btn--ghost" href="/politica-editorial">Política editorial</a></div>
-  </div>
-  <img class="fig" src="/img/site/pessoas.jpg" alt="Pessoas de todas as idades e origens" width="735" height="490" loading="lazy" draggable="false">
-</div></section>
-
-<section class="band band--map"><div class="wrap">
-  <span class="kicker">Cobertura</span>
-  <h2 class="mapt">Do bairro ao mundo</h2>
-  <div class="scopes">
-    <a href="/noticias?ambito=angola"><h3>Angola</h3><p>Política, economia, tecnologia e sociedade, com contexto local.</p></a>
-    <a href="/noticias?ambito=africa"><h3>África</h3><p>Mercados, recursos e inovação num continente em transformação.</p></a>
-    <a href="/noticias?ambito=internacional"><h3>Internacional</h3><p>Geopolítica e tecnologia explicadas sem ruído.</p></a>
-  </div>
-</div></section>
-
-<section class="sec band band--phones"><div class="wrap split">
-  <img class="fig" src="/img/site/telemoveis.jpg" alt="Jovens a ler notícias nos telemóveis" width="735" height="956" loading="lazy" draggable="false">
-  <div>
-    <span class="kicker kicker--l">Newsletter</span>
-    <h2>As notícias que importam, no seu e-mail.</h2>
-    <p>Uma edição quinzenal com o essencial. Cancela quando quiser.</p>
+<section class="sec sec--soft"><div class="wrap split">
+  <div><span class="kicker">Newsletter quinzenal</span><h2>O essencial das últimas duas semanas, no seu e-mail</h2><p>Subscrição gratuita, com títulos, imagens, resumos e ligações directas para ler tudo no portal.</p>
     <form data-form="newsletter" novalidate>
       <div class="nl"><input type="email" name="email" required maxlength="160" autocomplete="email" placeholder="O seu e-mail" aria-label="O seu e-mail"><button class="btn" type="submit">Subscrever</button></div>
       <label class="consent"><input type="checkbox" name="consent" required><span>Aceito receber a newsletter e a <a href="/privacidade">política de privacidade</a>.</span></label>
       <p class="err" data-error hidden></p><p class="ok" data-ok hidden>Quase pronto! Enviámos uma mensagem para confirmar a subscrição.</p>
-    </form>
-  </div>
+    </form></div>
+  <div class="art-stk"><img class="r" src="/img/autocolantes/leitores.webp" alt="" loading="lazy" draggable="false"></div>
+</div><div class="wrap sec--tight"><div class="grid grid--4"><div class="box"><h3>Selecção quinzenal</h3><p>O sistema reúne o mais relevante do período.</p></div><div class="box"><h3>Proposta assistida</h3><p>A IA prepara a edição para revisão.</p></div><div class="box"><h3>Aprovação editorial</h3><p>A equipa revê, corrige e aprova antes do envio.</p></div><div class="box"><h3>Cancelamento fácil</h3><p>Cada edição tem uma ligação para cancelar a subscrição.</p></div></div></div></section>
+
+<section class="sec"><div class="wrap split">
+  <div class="art-stk"><img class="tall" src="/img/autocolantes/ideias.webp" alt="" loading="lazy" draggable="false"></div>
+  <div><span class="kicker">Segurança e privacidade</span><h2>No meio de tanto ruído, os seus dados não são mercadoria</h2><p>O portal foi pensado para recolher o mínimo e proteger o que recolhe.</p>
+    <ul class="ticks"><li>Palavras-passe guardadas apenas como resumo criptográfico</li><li>Base de dados cifrada, com cópia actualizada a cada gravação</li><li>Sem publicidade comportamental nem venda de dados</li><li>Vídeos externos só carregam com a sua autorização</li><li>Eliminação de conta pelo próprio utilizador</li></ul></div>
+</div></section>
+
+<section class="sec sec--soft"><div class="wrap split">
+  <div><span class="kicker">Enquadramento legal</span><h2>Um portal que assume as suas obrigações</h2><p>Estas são as principais normas de Angola que enquadram a actividade do portal e a participação dos leitores.</p><div class="btnrow ticks"><a class="btn" href="/leis">Ver a legislação explicada</a><a class="btn btn--ghost" href="/termos-de-uso">Termos de uso</a></div></div>
+  <ul class="laws"><li><b>Constituição</b><span>Liberdade de expressão e de informação, reserva da intimidade e protecção dos dados pessoais.</span></li><li><b>Lei n.º 1/17</b><span>Lei de Imprensa: direitos e deveres dos órgãos de comunicação social.</span></li><li><b>Lei n.º 22/11</b><span>Protecção de Dados Pessoais.</span></li><li><b>Lei n.º 23/11</b><span>Comunicações Electrónicas e Serviços da Sociedade da Informação.</span></li><li><b>Lei n.º 7/17</b><span>Protecção das Redes e Sistemas Informáticos.</span></li><li><b>Lei n.º 15/14</b><span>Direitos de Autor e Conexos.</span></li><li><b>Lei n.º 6/26</b><span>Informações Falsas na Internet.</span></li></ul>
 </div></section>
 
 <section class="sec"><div class="wrap">
-  <div class="iapromo"><div><h2>Pergunte ao OLHO 1.0</h2><p>Um assistente gratuito que conversa, explica e pesquisa. Envie documentos e imagens e peça um resumo.</p></div><a class="btn btn--light" href="/ia">Abrir o chat</a></div>
+  <div class="head2"><span class="kicker">Cobertura</span><h2>De Luanda para o mundo, e do mundo para Luanda</h2></div>
+  <div class="grid grid--3"><a class="box" href="/noticias?ambito=angola"><h3>Angola</h3><p>Política pública, economia, tecnologia, recursos e sociedade, com contexto local e impacto prático.</p></a><a class="box" href="/noticias?ambito=africa"><h3>África</h3><p>Integração regional, mercados, minerais, energia e inovação num continente em transformação.</p></a><a class="box" href="/noticias?ambito=internacional"><h3>Internacional</h3><p>Geopolítica, grandes plataformas e regulação, explicadas a partir do que muda para nós.</p></a></div>
 </div></section>
+
+<section class="sec sec--soft"><div class="wrap">
+  <div class="head2"><span class="kicker">Perguntas frequentes</span><h2>Tudo o que precisa de saber</h2></div>
+  <div class="faq"><details><summary>Preciso de conta para ler?</summary><p>Não. A leitura é livre. A conta só é necessária para comentar e gerir o seu perfil.</p></details><details><summary>Posso reagir sem conta?</summary><p>Sim. Cada dispositivo pode reagir uma vez a cada publicação e a escolha fica guardada.</p></details><details><summary>Quem publica as notícias?</summary><p>Apenas a equipa de coordenação do O OLHO, depois de rever o conteúdo.</p></details><details><summary>A inteligência artificial publica sozinha?</summary><p>Não. A IA organiza e propõe; a publicação depende sempre de uma pessoa.</p></details><details><summary>Como é indicada a verificação?</summary><p>Cada artigo mostra se a informação está confirmada, se é uma alegação, uma análise, uma opinião ou se ainda não foi verificada.</p></details><details><summary>Como peço uma correcção?</summary><p>Use a página de contacto e indique a ligação do artigo e o erro encontrado. A página de correcções explica o direito de resposta.</p></details><details><summary>Que dados guardam sobre mim?</summary><p>Só o necessário: nome, e-mail e palavra-passe protegida para quem cria conta, os comentários que publicar e um identificador do dispositivo para as reacções.</p></details><details><summary>Posso apagar a minha conta?</summary><p>Sim, em A minha conta. A conta, as sessões e os comentários são eliminados.</p></details><details><summary>Posso reproduzir os conteúdos?</summary><p>Pode citar pequenos excertos com a origem e a ligação. A reprodução total ou parcial sem autorização é proibida.</p></details><details><summary>Com que frequência chega a newsletter?</summary><p>De quinze em quinze dias, e só depois de aprovada pela redacção.</p></details></div>
+</div></section>
+
+<section class="sec"><div class="wrap"><div class="cta"><div><h2>Junte-se ao O OLHO</h2><p>Crie a sua conta para comentar e acompanhar a sua actividade. É gratuito.</p><div class="btnrow"><a class="btn btn--ghost" href="/entrar">Criar conta</a><a class="btn" href="/publicidade">Anunciar no portal</a></div></div><img class="" src="/img/autocolantes/ondas.webp" alt="" loading="lazy" draggable="false"></div></div></section>
 {{> footer}}

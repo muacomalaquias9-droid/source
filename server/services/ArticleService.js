@@ -154,6 +154,9 @@ class ArticleService {
   remove(ctx, id) {
     const a = this.db.articles.get(id);
     if (!a) throw new NotFoundError();
+    if (!['admin', 'moderador'].includes(ctx.user.role)) throw new ForbiddenError('Apenas administradores e moderadores podem eliminar publicacoes');
+    for (const c of this.db.comments.find({ articleId: id })) this.db.comments.remove(c.id);
+    for (const r of this.db.reactions.find({ articleId: id })) this.db.reactions.remove(r.id);
     this.db.articles.remove(id);
     for (const r of this.db.revisions.find({ articleId: id })) this.db.revisions.remove(r.id);
     this.ia.unindex('a:' + id);

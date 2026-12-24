@@ -1,24 +1,15 @@
 {{> head}}
 {{> header}}
-<div class="wrap account" data-account>
-  <header class="pagehead"><h1>{{t "account.title"}}</h1><p class="mono">{{t "account.public_url"}}: <a href="/perfil=?{{page.user.publicId}}">/perfil=?{{page.user.publicId}}</a></p></header>
-  <div class="account__grid">
-    <form class="panel" data-form="profile"><h2 class="panel__t">{{t "account.profile"}}</h2>
-      <label>{{t "auth.name"}}<input name="name" maxlength="80" value="{{page.user.name}}"></label>
-      <label>{{t "account.headline"}}<input name="headline" maxlength="120" value="{{page.user.headline}}"></label>
-      <label>{{t "account.bio"}}<textarea name="bio" rows="3" maxlength="400">{{page.user.bio}}</textarea></label>
-      <label class="check"><input type="checkbox" name="publicProfile" {{#if page.user.publicProfile}}checked{{/if}}> {{t "account.privacy_public"}}</label>
-      <p class="form-error" data-error hidden></p><button class="btn" type="submit">{{t "account.save"}}</button></form>
-    <form class="panel" data-form="prefs"><h2 class="panel__t">{{t "account.preferences"}}</h2>
-      <label>{{t "account.language"}}<select name="lang">{{#each page.languages}}<option value="{{code}}" {{#if current}}selected{{/if}}>{{name}}</option>{{/each}}</select></label>
-      <label>{{t "account.theme"}}<select name="theme">{{#each themes}}<option value="{{key}}">{{label}}</option>{{/each}}</select></label>
-      <p class="form-error" data-error hidden></p><button class="btn" type="submit">{{t "account.save"}}</button></form>
-    <form class="panel" data-form="password"><h2 class="panel__t">{{t "account.change_password"}}</h2>
-      <label>{{t "account.current_password"}}<input name="current" type="password" autocomplete="current-password"></label>
-      <label>{{t "account.new_password"}}<input name="next" type="password" autocomplete="new-password"></label>
-      <p class="form-error" data-error hidden></p><button class="btn" type="submit">{{t "account.save"}}</button></form>
-    <section class="panel"><h2 class="panel__t">{{t "account.sessions"}}</h2><ul class="sessions" data-sessions></ul></section>
+<section class="phead"><div class="wrap who"><span class="ava ava--lg">{{me.initial}}</span><div><h1>{{me.name}}</h1><p>{{me.email}} · <a href="{{me.url}}">Ver perfil público</a></p></div></div></section>
+<div class="wrap acc">
+  <div>
+    <form class="box" data-reader="perfil" novalidate><h2>Perfil</h2><label class="field"><span>Nome</span><input name="name" value="{{me.name}}" required maxlength="80"></label><label class="field"><span>Sobre mim</span><textarea name="bio" maxlength="400">{{me.bio}}</textarea></label><p class="err" data-error hidden></p><p class="ok" data-ok hidden>Guardado.</p><button class="btn" type="submit">Guardar</button></form>
+    <div class="sec--tight"><button class="btn btn--ghost" type="button" data-reader-exit>Terminar sessão</button></div>
+    {{#if reader}}<form class="box" data-reader="senha" novalidate><h2>Palavra-passe</h2><label class="field"><span>Actual</span><input type="password" name="current" required autocomplete="current-password"></label><label class="field"><span>Nova</span><input type="password" name="next" required autocomplete="new-password"></label><p>Pelo menos 10 caracteres, com maiúsculas, minúsculas, número e símbolo.</p><p class="err" data-error hidden></p><p class="ok" data-ok hidden>Palavra-passe alterada.</p><button class="btn" type="submit">Alterar</button></form>{{/if}}
   </div>
-  <button class="btn btn--ghost" type="button" data-action="logout">{{t "nav.logout"}}</button>
+  <div>
+    <div class="box"><h2>A minha actividade</h2>{{#if hasActivity}}{{#each activity}}<div class="li"><div><a class="li__t" href="{{url}}">{{title}}</a><p>{{text}}</p><small>{{date}}</small></div></div>{{/each}}{{else}}<p>Ainda não há comentários.</p>{{/if}}</div>
+    {{#if reader}}<div class="sec--tight"><form class="box" data-reader="eliminar" novalidate><h2>Eliminar conta</h2><p>Apaga a conta, as sessões e os comentários. Não é possível anular.</p><label class="field"><span>Confirme com a palavra-passe</span><input type="password" name="password" required autocomplete="current-password"></label><p class="err" data-error hidden></p><button class="btn btn--ghost" type="submit">Eliminar definitivamente</button></form></div>{{/if}}
+  </div>
 </div>
 {{> footer}}

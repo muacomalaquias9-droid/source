@@ -8,9 +8,13 @@
   </div>
 </div></div>
 <header class="mast"><div class="wrap mast__in">
-  <div class="mast__left"><button class="iconbtn only-m" type="button" data-act="menu" aria-label="Menu">{{icon menu}}</button><span class="no-m">{{page.slogan}}</span></div>
-  <a class="logo" href="/" aria-label="{{page.siteName}}"><span>{{page.siteName}}<small>Portal de notícias</small></span></a>
-  <div class="mast__tools"><button class="iconbtn" type="button" data-act="search" aria-label="Pesquisar">{{icon pesquisa}}</button></div>
+  <a class="logo" href="/" aria-label="{{page.siteName}}"><img src="/logo.svg" alt="{{page.siteName}}" width="150" height="46" draggable="false"></a>
+  <nav class="mast__links" aria-label="Principal"><a href="/noticias">Notícias</a><a href="/videos">Vídeos</a><a href="/#areas">Áreas</a><a href="/newsletter">Newsletter</a><a href="/sobre">Sobre</a></nav>
+  <div class="mast__tools">
+    <button class="iconbtn" type="button" data-act="search" aria-label="Pesquisar">{{icon pesquisa}}</button>
+    {{#if page.user}}<a class="btn btn--sm" href="/conta">Conta</a>{{else}}<a class="btn btn--sm" href="/entrar">Entrar</a>{{/if}}
+    <button class="iconbtn" type="button" data-act="menu" aria-label="Menu">{{icon menu}}</button>
+  </div>
 </div></header>
 <div class="searchbar" data-searchbar hidden><div class="wrap"><form action="/pesquisa" method="get" role="search"><input type="search" name="q" placeholder="Pesquisar notícias e vídeos" maxlength="80" aria-label="Pesquisar"><button class="btn" type="submit">Pesquisar</button></form></div></div>
 <nav class="nav" aria-label="Secções"><div class="wrap nav__in">
@@ -25,7 +29,7 @@
     <div class="drawer__head"><strong>{{page.siteName}}</strong><button class="iconbtn" type="button" data-act="menu" aria-label="Fechar">{{icon fechar}}</button></div>
     <a href="/">Início</a>
     {{#each page.categories}}<a href="{{url}}">{{name}}</a>{{/each}}
-    <a href="/videos">Vídeos</a><a href="/ia">OLHO 1.0</a><a href="/newsletter">Newsletter</a>
+    <a href="/videos">Vídeos</a><a href="/ia">OLHO 1.0</a><a href="/newsletter">Newsletter</a><a href="/entrar">Entrar ou criar conta</a>
     <a class="sub" href="/publicidade">Publicidade</a><a class="sub" href="/contacto">Contacto</a><a class="sub" href="/sobre">Sobre nós</a>
     <div class="drawer__lang">{{#each page.languages}}<button type="button" class="lang {{#if current}}on{{/if}}" data-lang="{{code}}">{{name}}</button>{{/each}}</div>
   </div>

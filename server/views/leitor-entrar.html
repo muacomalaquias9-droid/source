@@ -1,0 +1,17 @@
+{{> head}}
+{{> header}}
+<div class="wrap acc sec--tight">
+  <form class="box" data-reader="entrar" novalidate><h1>Entrar</h1><p>Aceda à sua conta para comentar.</p>
+    <label class="field"><span>E-mail</span><input type="email" name="email" required maxlength="160" autocomplete="email"></label>
+    <label class="field"><span>Palavra-passe</span><div class="pwd"><input type="password" name="password" required maxlength="128" autocomplete="current-password"><button type="button" data-eye aria-label="Mostrar palavra-passe">{{icon olho}}</button></div></label>
+    <p class="err" data-error hidden></p><button class="btn btn--block" type="submit">Entrar</button>
+  </form>
+  <form class="box" data-reader="registar" novalidate><h2>Criar conta</h2><p>Gratuita. Pelo menos 10 caracteres na palavra-passe, com letras e números.</p>
+    <label class="field"><span>Nome</span><input name="name" required maxlength="80" autocomplete="name"></label>
+    <label class="field"><span>E-mail</span><input type="email" name="email" required maxlength="160" autocomplete="email"></label>
+    <label class="field"><span>Palavra-passe</span><div class="pwd"><input type="password" name="password" required maxlength="128" autocomplete="new-password"><button type="button" data-eye aria-label="Mostrar palavra-passe">{{icon olho}}</button></div></label>
+    <label class="consent"><input type="checkbox" name="terms" required><span>Li e aceito os <a href="/termos-de-uso">termos de uso</a>, as <a href="/comunidade">regras da comunidade</a> e a <a href="/privacidade">política de privacidade</a>.</span></label>
+    <p class="err" data-error hidden></p><button class="btn btn--block" type="submit">Criar conta</button>
+  </form>
+</div>
+{{> footer}}

@@ -1,1 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 34" width="132" height="34" role="img" aria-label="O OLHO"><g fill="none" stroke="#4f6bed" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17s5-9 14-9 14 9 14 9-5 9-14 9S2 17 2 17Z"/><circle cx="16" cy="17" r="4.5" fill="#4f6bed" stroke="none"/><circle cx="17.5" cy="15.5" r="1.4" fill="#fff" stroke="none"/></g><text x="38" y="25" font-family="DM Sans,Arial,sans-serif" font-size="21" font-weight="800" letter-spacing="2" fill="#14181f">O OLHO</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-52 -4 392 120" width="392" height="120"><g fill="none" stroke="#0b6ff2" stroke-width="7" stroke-linecap="round"><ellipse cx="-22" cy="66" rx="18" ry="24" transform="rotate(14 -22 66)"/></g><g>
+<path d="M14 62 C38 30 62 22 82 22 C108 22 130 38 148 62 C128 88 106 100 82 100 C56 100 34 86 14 62Z" fill="#fff" stroke="#0b1220" stroke-width="7" stroke-linejoin="round"/>
+<clipPath id="o"><path d="M14 62 C38 30 62 22 82 22 C108 22 130 38 148 62 C128 88 106 100 82 100 C56 100 34 86 14 62Z"/></clipPath>
+<g clip-path="url(#o)"><circle cx="82" cy="59" r="31" fill="#0b6ff2"/><circle cx="82" cy="59" r="31" fill="none" stroke="#073f8f" stroke-width="4"/>
+<g stroke="#8fc0ff" stroke-width="2" stroke-linecap="round"><path d="M82 34v9M82 75v9M57 59h9M98 59h9M64 41l7 7M93 70l7 7M100 41l-7 7M71 70l-7 7"/></g>
+<circle cx="82" cy="59" r="15" fill="#0b1220"/><circle cx="91" cy="49" r="7" fill="#fff"/><circle cx="74" cy="68" r="3" fill="#fff"/></g>
+<path d="M14 62 C38 30 62 22 82 22 C108 22 130 38 148 62" fill="none" stroke="#0b1220" stroke-width="10" stroke-linecap="round"/>
+<path d="M22 30 C42 10 62 4 84 5 C108 6 128 16 144 34" fill="none" stroke="#0b1220" stroke-width="7" stroke-linecap="round"/>
+<g stroke="#0b1220" stroke-width="4" stroke-linecap="round"><path d="M120 36l9-11M134 46l12-9M105 27l5-12"/></g>
+</g><g fill="none" stroke="#0b1220" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M150 90 C172 80 196 46 196 24 C196 8 180 8 176 30 C171 58 170 100 186 100 C198 100 206 86 212 74"/>
+<path d="M212 74 C224 52 240 22 238 14 C232 2 220 22 218 48 C216 72 214 90 212 100 C216 76 228 62 240 62 C254 62 248 84 248 90 C248 104 264 102 276 86"/>
+<path d="M300 62 C284 62 274 76 276 88 C278 104 300 104 308 88 C316 72 308 62 300 62 C292 64 296 82 314 80 C322 79 328 74 332 68"/>
+</g></svg>

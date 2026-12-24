@@ -38,8 +38,58 @@ class AuthService {
     return this.db.users.insert({ ...base, passwordHash, role: role || 'leitor', publicId: this.ids.next('users', 'publicId', 6), avatarColor: color, passwordChangedAt: new Date().toISOString(), ...(extra || {}) });
   }
 
-  register() {
-    throw new ForbiddenError('O registo publico nao existe: apenas o administrador acede ao painel');
+  async registerReader(ctx, input) {
+    ctx.limit('registo', 5, 3600000);
+    const name = Text.clean(input.name, 80);
+    const email = Text.clean(input.email, 160).toLowerCase();
+    const password = String(input.password || '');
+    const errors = {};
+    if (name.length < 2) errors.name = 'indique o seu nome';
+    if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) errors.email = 'e-mail invalido';
+    if (password.length < 10 || password.length > 128 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) errors.password = 'use pelo menos 10 caracteres, com letras e numeros';
+    if (input.terms !== true && input.terms !== 'on') errors.terms = 'tem de aceitar os termos e a politica de privacidade';
+    if (Object.keys(errors).length) throw new ValidationError(errors);
+    const cred = this.adminCredentials();
+    if ((cred && email === cred.email) || this.db.users.byUnique('email', email)) throw new ValidationError({ email: 'nao foi possivel criar conta com este e-mail' });
+    const passwordHash = await this.hasher.hash(password);
+    let username;
+    do { username = 'leitor' + this.vault.token(8).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10); } while (username.length < 8 || this.db.users.byUnique('username', username));
+    const color = this.colors[parseInt(this.vault.sha256(username).slice(0, 4), 16) % this.colors.length];
+    const user = this.db.users.insert({ name, email, username, passwordHash, role: 'leitor', publicId: this.ids.next('users', 'publicId', 6), avatarColor: color, passwordChangedAt: new Date().toISOString() });
+    this.sessions.destroy(ctx);
+    this.sessions.create(ctx, user);
+    return user;
+  }
+
+  async readerLogin(ctx, input) {
+    ctx.limit('leitor', 12, 600000);
+    const email = Text.clean(input.email, 160).toLowerCase();
+    const user = this.db.users.byUnique('email', email);
+    const eligible = !!user && user.role === 'leitor' && user.status === 'ativo';
+    if (eligible && user.lockedUntil && new Date(user.lockedUntil) > new Date()) throw new ForbiddenError('Conta temporariamente bloqueada. Tente mais tarde.');
+    const ok = eligible ? await this.hasher.verify(String(input.password || ''), user.passwordHash) : await this.hasher.dummy().then(() => false);
+    if (!ok) {
+      if (eligible) {
+        const failed = user.failedLogins + 1;
+        this.db.users.update(user.id, { failedLogins: failed, lockedUntil: failed >= 5 ? new Date(Date.now() + 15 * 60000).toISOString() : '' });
+      }
+      throw new UnauthorizedError('E-mail ou palavra-passe incorretos');
+    }
+    this.db.users.update(user.id, { failedLogins: 0, lockedUntil: '', lastLoginAt: new Date().toISOString() });
+    this.sessions.destroy(ctx);
+    this.sessions.create(ctx, user);
+    return user;
+  }
+
+  async deleteReader(ctx, password) {
+    ctx.limit('eliminar', 6, 600000);
+    const user = this.db.users.get(ctx.user.id);
+    if (!user || user.role !== 'leitor') throw new ForbiddenError('Esta conta nao pode ser eliminada aqui');
+    if (!(await this.hasher.verify(String(password || ''), user.passwordHash))) throw new ValidationError({ password: 'palavra-passe incorreta' });
+    for (const c of this.db.comments.find({ userId: user.id })) this.db.comments.remove(c.id);
+    this.sessions.destroyAllFor(user.id);
+    this.sessions.destroy(ctx);
+    this.db.users.remove(user.id);
   }
 
   adminCredentials() {

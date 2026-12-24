@@ -45,7 +45,7 @@ test('paginas, assets, 404 e cabecalhos', async () => {
     const r = await a.request('GET', p, undefined, { Accept: 'text/html' });
     assert.ok([200, 302].includes(r.status), p + ' ' + r.status);
   }
-  const css = await a.request('GET', '/b/app.css');
+  const css = await a.request('GET', '/b/e1');
   assert.strictEqual(css.status, 200);
   assert.ok(css.headers['content-security-policy']);
   assert.strictEqual((await a.request('GET', '/nao-existe-xyz', undefined, { Accept: 'text/html' })).status, 404);

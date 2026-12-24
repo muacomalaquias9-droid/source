@@ -24,7 +24,8 @@ function fail(res, err) {
   res.statusCode = 500;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store');
-  res.end(JSON.stringify({ ok: false, error: 'erro_interno', message: String(err && err.message ? err.message : err).slice(0, 300) }));
+  console.error('arranque', err && err.message ? err.message : err);
+  res.end(JSON.stringify({ ok: false, erro: { codigo: 'indisponivel', mensagem: 'Servico indisponivel. Consulte os registos do servidor.' } }));
 }
 
 module.exports = async (req, res) => {

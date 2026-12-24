@@ -131,17 +131,17 @@ test('video, remocao de publicacao e artigo com video', async () => {
 test('rota oculta, ficheiros do painel protegidos, equipa, blocos e pre-visualizacao', async () => {
   const anon = new Client(base());
   await anon.refresh();
-  for (const p of ['/admin', '/entrar', '/conta', '/js/admin/App.js', '/css/admin.css']) assert.strictEqual((await anon.request('GET', p, undefined, { Accept: 'text/html' })).status, 404, p);
+  for (const p of ['/admin', '/js/admin/App.js', '/css/admin.css', '/b/x1', '/b/x2', '/package.json', '/vercel.json', '/.env', '/index.html', '/package-lock.json', '/server/index.js', '/b/m1.js']) assert.strictEqual((await anon.request('GET', p, undefined, { Accept: 'text/html' })).status, 404, p);
   const gate = await anon.request('GET', '/cordenacao', undefined, { Accept: 'text/html' });
   assert.strictEqual(gate.status, 200);
-  assert.ok(gate.text.includes('data-form="login"') && !gate.text.includes('/js/admin/'));
+  assert.ok(gate.text.includes('data-form="login"') && !gate.text.includes('/b/x2'));
   assert.ok(!(await anon.request('GET', '/robots.txt')).text.includes('cordenacao'));
 
   const admin = new Client(base());
   await admin.refresh();
   await admin.request('POST', '/api/auth/entrar', { identifier: adminId, password: adminPassword });
   await admin.refresh();
-  assert.strictEqual((await admin.request('GET', '/js/admin/App.js')).status, 200);
+  assert.strictEqual((await admin.request('GET', '/b/x2')).status, 200);
   assert.strictEqual((await admin.request('GET', '/cordenacao/equipa', undefined, { Accept: 'text/html' })).status, 200);
 
   const weak = await admin.request('POST', '/api/admin/utilizadores', { email: 'mod@example.com', password: '123', role: 'moderador' });

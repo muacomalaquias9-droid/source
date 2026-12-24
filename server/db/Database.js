@@ -83,33 +83,56 @@ class Database {
   }
 
   async commit(force) {
-    if (!this.remote) { this.flush(); return; }
+    if (!this.remote) return this.flush();
     const lazyDue = this.lazySince && Date.now() - this.lazySince >= this.lazyAfter;
     const names = [...this.dirty].filter((n) => force || !this.lazy.has(n) || lazyDue || this.collections.get(n).changes.size >= 40);
+    const failed = [];
     for (const name of names) {
       try {
         await this.persist(name);
         if (!this.collections.get(name).changes.size) this.dirty.delete(name);
       } catch (err) {
         this.logger.error('db', 'falha ao gravar ' + name + ': ' + err.message);
+        failed.push(name);
       }
     }
     if (![...this.dirty].some((n) => this.lazy.has(n))) this.lazySince = 0;
+    return failed;
   }
 
   flush() {
     if (this.remote) return this.commit(true);
     clearTimeout(this.timer);
     this.timer = null;
-    for (const name of this.dirty) {
+    const failed = [];
+    for (const name of [...this.dirty]) {
       try {
         this.storage.write(name, this.collections.get(name).snapshot());
+        this.dirty.delete(name);
       } catch (err) {
         this.logger.error('db', 'falha ao gravar ' + name + ': ' + err.message);
+        failed.push(name);
       }
     }
-    this.dirty.clear();
-    return undefined;
+    return failed;
+  }
+
+  async health() {
+    const started = Date.now();
+    try {
+      if (this.remote) {
+        const key = 'olho:estado';
+        const value = String(started);
+        await this.kv.command(['SET', key, value, 'EX', '60']);
+        const back = await this.kv.command(['GET', key]);
+        return { ok: back === value, mode: 'remota', ms: Date.now() - started, pending: this.dirty.size };
+      }
+      this.storage.probe();
+      return { ok: true, mode: 'ficheiros', ms: Date.now() - started, pending: this.dirty.size };
+    } catch (err) {
+      this.logger.error('db', 'verificacao falhou: ' + err.message);
+      return { ok: false, mode: this.remote ? 'remota' : 'ficheiros', ms: Date.now() - started, pending: this.dirty.size };
+    }
   }
 
   backupTo(targetDir) {

@@ -9,6 +9,7 @@ class AdminController extends BaseController {
     r.get('/cordenacao/:a', (ctx) => this.shell(ctx));
     r.get('/cordenacao/:a/:b', (ctx) => this.shell(ctx));
     r.get('/api/admin/painel', this.staff, (ctx) => this.dashboard(ctx));
+    r.get('/api/admin/base-dados', this.staff, async (ctx) => this.ok(ctx, { state: await s.db.health() }));
 
     r.get('/api/admin/categorias', this.need('categorias.gerir'), (ctx) => this.ok(ctx, { items: s.categories.list(ctx.lang, true) }));
     r.post('/api/admin/categorias', this.need('categorias.gerir'), (ctx) => this.ok(ctx, { item: s.categories.save(ctx, null, ctx.body) }, 201));

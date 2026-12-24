@@ -5,7 +5,7 @@
     { group: 'Redacao' },
     { path: 'artigos', url: '/cordenacao/artigos', view: 'ArticlesView', label: 'Artigos', icon: 'documento', perm: 'redacao.ver' },
     { path: 'equipa', url: '/cordenacao/equipa', view: 'TeamView', label: 'Equipa', icon: 'utilizador', perm: 'utilizadores.gerir' },
-    { path: 'ia', url: '/cordenacao/ia', view: 'AiView', label: 'O OLHO IA', icon: 'chip', perm: 'ia.ver' },
+    { path: 'ia', url: '/cordenacao/ia', view: 'AiView', label: 'OLHO 1.0', icon: 'chip', perm: 'ia.ver' },
     { path: 'api', url: '/cordenacao/api', view: 'ApiView', label: 'API do modelo', icon: 'chip', perm: 'definicoes.gerir' },
     { path: 'fontes', url: '/cordenacao/fontes', view: 'SourcesView', label: 'Fontes', icon: 'antena', perm: 'fontes.ver' },
     { path: 'newsletter', url: '/cordenacao/newsletter', view: 'NewsletterView', label: 'Newsletter', icon: 'correio', perm: 'newsletter.ver' },

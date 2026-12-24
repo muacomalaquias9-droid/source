@@ -168,7 +168,7 @@
 
     act(t, e) {
       const a = t.dataset.act;
-      if (a === 'menu' && this.drawer) { this.drawer.hidden = !this.drawer.hidden; }
+      if (a === 'menu' && this.drawer) { e.preventDefault(); this.drawer.hidden = !this.drawer.hidden; }
       else if (a === 'search' && this.search) { this.search.hidden = !this.search.hidden; if (!this.search.hidden) $('input', this.search).focus(); }
       else if (a === 'copy') { e.preventDefault(); navigator.clipboard && navigator.clipboard.writeText(location.href.split('#')[0]).then(() => { t.classList.add('on'); }); }
       else if (a === 'share' && navigator.share) { e.preventDefault(); navigator.share({ title: document.title, url: location.href }).catch(() => {}); }

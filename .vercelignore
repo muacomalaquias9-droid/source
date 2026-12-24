@@ -1,8 +1,4 @@
-index.html
-tests
-scripts
+.env
+.env.*
 data
-docs
-*.zip
-Dockerfile
-docker-compose.yml
+tests

@@ -31,7 +31,22 @@ class RemoteStorage {
     return out.map((p) => p || '');
   }
 
+  previousKey(name) {
+    return this.prefix + name + ':anterior';
+  }
+
   async load(name, pointer) {
+    try {
+      return await this.fetch(name, pointer);
+    } catch (err) {
+      const previous = this.parse(await this.kv.command(['GET', this.previousKey(name)]));
+      if (!previous) throw err;
+      const copy = await this.fetch(name, previous.ver + '.' + previous.gen + '.' + previous.n);
+      return { pointer, docs: copy.docs };
+    }
+  }
+
+  async fetch(name, pointer) {
     for (let attempt = 0; attempt < 4; attempt++) {
       const p = this.parse(pointer);
       if (!p) return { pointer: '', docs: [] };
@@ -84,7 +99,13 @@ class RemoteStorage {
       return { ok: false };
     }
     await this.kv.pipeline(pieces.map((_, i) => ['PERSIST', this.chunkKey(name, gen, i)])).catch(() => {});
-    if (prev) await this.kv.pipeline(Array.from({ length: prev.n }, (_, i) => ['EXPIRE', this.chunkKey(name, prev.gen, i), '120'])).catch(() => {});
+    if (prev) {
+      try {
+        const older = this.parse(await this.kv.command(['GET', this.previousKey(name)]));
+        await this.kv.command(['SET', this.previousKey(name), expected]);
+        if (older) await this.kv.pipeline(Array.from({ length: older.n }, (_, i) => ['EXPIRE', this.chunkKey(name, older.gen, i), '120']));
+      } catch (e) {}
+    }
     this.bytes.set(name, text.length);
     return { ok: true, pointer };
   }
